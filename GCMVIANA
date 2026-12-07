@@ -1,0 +1,697 @@
+<style>
+  * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, sans-serif; }
+  body { margin: 0; background: radial-gradient(circle at top, #122b66, #050c21); color: #fff; display: flex; justify-content: center; padding: 12px; min-height: 100vh; }
+  .box { width: 100%; max-width: 760px; background: #0b1d47; border: 3px solid #f5b800; border-radius: 16px; padding: 18px; box-shadow: 0 0 25px rgba(245,184,0,0.25); }
+  h1 { color: #f5b800; text-align: center; font-size: 1.4rem; margin: 0 0 4px; text-shadow: 0 2px 4px #000; letter-spacing: 1px; }
+  .sub { text-align: center; font-size: 0.8rem; color: #cbd5e1; margin-bottom: 12px; }
+  label { display: block; font-size: 0.85rem; color: #cbd5e1; margin-top: 10px; }
+  select, button { width: 100%; padding: 11px; margin-top: 6px; border-radius: 10px; font-size: 0.98rem; border: none; cursor: pointer; transition: 0.15s; }
+  select { background: #06102b; color: #fff; border: 1px solid #f5b800; }
+  .gold-btn { background: linear-gradient(180deg, #ffd000, #e09f00); color: #000; font-weight: bold; box-shadow: 0 4px 0 #8a6200; margin-top: 12px; }
+  .gold-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 #8a6200; }
+  .rev-btn { background: linear-gradient(180deg, #ef4444, #b91c1c); color: #fff; font-weight: bold; box-shadow: 0 4px 0 #7f1d1d; margin-top: 10px; }
+  .rev-btn:disabled { opacity: 0.4; cursor: not-allowed; box-shadow: none; }
+  .opt-btn { display: flex; align-items: center; gap: 10px; background: linear-gradient(90deg, #132f6b, #1a3f8f); color: #fff; border: 2px solid #3b66c4; text-align: left; padding: 11px 14px; margin-top: 8px; }
+  .opt-btn:hover:not(:disabled) { border-color: #f5b800; background: #204ba8; }
+  .opt-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+  .opt-btn.ok { background: #16a34a !important; border-color: #86efac !important; opacity: 1 !important; }
+  .opt-btn.no { background: #dc2626 !important; border-color: #fca5a5 !important; opacity: 1 !important; }
+  .letra { background: #f5b800; color: #000; font-weight: bold; width: 26px; height: 26px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .top-hud { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; background: #06102b; border: 1px solid rgba(245,184,0,0.4); padding: 8px 12px; border-radius: 10px; margin-bottom: 10px; font-size: 0.85rem; }
+  .badge { background: #1d4ed8; padding: 3px 10px; border-radius: 20px; font-weight: bold; font-size: 0.78rem; }
+  .timer-pill { background: #0f172a; border: 1px solid #f5b800; color: #fde047; padding: 3px 10px; border-radius: 20px; font-weight: bold; }
+  .timer-pill.danger { border-color: #ef4444; color: #fca5a5; animation: pulse 0.8s infinite; }
+  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
+  .q-card { background: linear-gradient(180deg, #143375, #09183b); border: 2px solid #f5b800; padding: 15px; border-radius: 12px; margin: 8px 0; line-height: 1.45; font-size: 1.02rem; }
+  .stakes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 12px; text-align: center; }
+  .stake-card { background: #06102b; border: 1px solid #334155; border-radius: 8px; padding: 6px; font-size: 0.76rem; }
+  .stake-card strong { display: block; font-size: 0.9rem; margin-top: 2px; }
+  .s-errar strong { color: #f87171; }
+  .s-parar strong { color: #facc15; }
+  .s-acertar strong { color: #4ade80; }
+  .lifes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 10px; }
+  .lifes button { background: #1e293b; color: #f5b800; border: 1px solid #f5b800; font-size: 0.76rem; padding: 9px 4px; font-weight: bold; margin-top: 0; }
+  .lifes button:disabled { opacity: 0.3; text-decoration: line-through; cursor: not-allowed; }
+  .fb { background: rgba(0,0,0,0.55); border-left: 4px solid #f5b800; padding: 10px 12px; border-radius: 8px; margin-top: 10px; font-size: 0.88rem; line-height: 1.4; }
+  .placas-box { background: #06102b; border: 1px dashed #f5b800; padding: 9px; border-radius: 8px; margin-top: 8px; font-size: 0.84rem; text-align: center; color: #fde047; }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; text-align: center; background: #06102b; padding: 10px; border-radius: 10px; margin-top: 12px; font-size: 0.82rem; border: 1px solid #1e293b; }
+  .stats strong { display: block; color: #f5b800; font-size: 0.95rem; margin-top: 2px; }
+</style>
+
+<div class="box">
+  <h1>💰 SHOW DO MILHÃO — GCM VIANA/ES</h1>
+  <div class="sub">Foco Banca Consulplan • Cronômetro &amp; Caderno de Erros</div>
+
+  <!-- TELA INICIAL -->
+  <div id="tela-inicio">
+    <label for="filtro">1. Escolha a matéria da rodada:</label>
+    <select id="filtro">
+      <option value="TODAS">🎲 Todas as Matérias (Edital Completo - 16 perguntas)</option>
+      <option value="Legislação">⚖️ Legislação Especial (Estatuto GCM, CTB, ECA, Drogas...)</option>
+      <option value="Direito">🏛️ Direito (Constitucional, Penal e Administrativo)</option>
+      <option value="Viana">🗺️ História e Geografia de Viana/ES</option>
+      <option value="Básicas">📚 Português, Matemática e Informática</option>
+    </select>
+
+    <label for="tempo-select">2. Tempo por pergunta (Cronômetro):</label>
+    <select id="tempo-select">
+      <option value="0">♾️ Sem limite de tempo (Estudo calmo)</option>
+      <option value="60" selected>⏱️ 60 segundos (Ritmo de prova Consulplan)</option>
+      <option value="45">⚡ 45 segundos (Desafio rápido)</option>
+      <option value="90">🕒 90 segundos (Questões longas)</option>
+    </select>
+
+    <button type="button" class="gold-btn" id="btn-comecar">▶️ INICIAR PARTIDA DO MILHÃO</button>
+    <button type="button" class="rev-btn" id="btn-revisao" disabled>📕 REVISAR QUESTÕES ERRADAS (0)</button>
+
+    <div class="stats">
+      <div>Banco Total<strong id="total-banco">0</strong></div>
+      <div>Recorde<strong id="recorde-txt">R$ 0</strong></div>
+      <div>Erros Salvos<strong id="erros-txt">0</strong></div>
+    </div>
+  </div>
+
+  <!-- TELA DO JOGO -->
+  <div id="tela-jogo" style="display:none;">
+    <div class="top-hud">
+      <span class="badge" id="materia">Matéria</span>
+      <span>Questão <strong id="contador">1/16</strong></span>
+      <span class="timer-pill" id="timer-display">♾️ Livre</span>
+      <span style="color:#f5b800; font-weight:bold;" id="fase-txt">1ª Rodada</span>
+    </div>
+
+    <div class="q-card" id="pergunta"></div>
+    <div id="opcoes"></div>
+    <div class="placas-box" id="placas-box" style="display:none;"></div>
+    <div class="fb" id="explicacao" style="display:none;"></div>
+    <button type="button" class="gold-btn" id="btn-proxima" style="display:none;">PRÓXIMA PERGUNTA ➔</button>
+
+    <div class="lifes">
+      <button type="button" id="btn-cartas">🃏 Cartas</button>
+      <button type="button" id="btn-placas">📊 Placas</button>
+      <button type="button" id="btn-pular">⏭️ Pular (3)</button>
+      <button type="button" id="btn-parar">🛑 Parar</button>
+    </div>
+
+    <div class="stakes" id="stakes-bar">
+      <div class="stake-card s-errar">ERRAR<strong id="val-errar">R$ 0</strong></div>
+      <div class="stake-card s-parar">PARAR<strong id="val-parar">R$ 0</strong></div>
+      <div class="stake-card s-acertar">ACERTAR<strong id="val-acertar">R$ 1.000</strong></div>
+    </div>
+  </div>
+
+  <!-- TELA FINAL -->
+  <div id="tela-fim" style="display:none; text-align:center;">
+    <h2 id="fim-titulo" style="color:#f5b800; margin-bottom:6px;"></h2>
+    <p id="fim-premio" style="font-size:1.6rem; font-weight:bold; color:#4ade80; margin:8px 0;"></p>
+    <p id="fim-texto" style="color:#cbd5e1; line-height:1.45;"></p>
+    <button type="button" class="gold-btn" id="btn-voltar">🔄 VOLTAR AO MENU PRINCIPAL</button>
+  </div>
+</div>
+<script>
+const premios = "1000,2000,3000,4000,5000,10000,20000,30000,40000,50000,100000,200000,300000,400000,500000,1000000".split(",").map(Number);
+
+
+const questoes = [
+  { m: "Legislação", q: "Segundo a Lei 13.022/2014 (Estatuto das Guardas), qual a função primordial da GCM?", o: ["Polícia judiciária", "Proteção municipal preventiva", "Policiamento de rodovias federais", "Substituir a Polícia Militar"], a: 1, e: "Art. 2º: Proteção municipal preventiva." },
+  { m: "Legislação", q: "No CTB (Art. 165), dirigir sob influência de álcool gera multa multiplicada por:", o: ["3 vezes", "5 vezes", "10 vezes", "20 vezes"], a: 2, e: "Infração gravíssima com multa 10x e suspensão de 12 meses." },
+  { m: "Legislação", q: "Pelo ECA (Lei 8.069/90), considera-se criança a pessoa até:", o: ["12 anos incompletos", "14 anos incompletos", "16 anos incompletos", "18 anos incompletos"], a: 0, e: "Art. 2º do ECA: até 12 anos de idade incompletos." },
+  { m: "Legislação", q: "Segundo a Lei de Abuso de Autoridade (Lei 13.869/2019), constranger o preso a exibir-se à curiosidade pública constitui:", o: ["Infração leve", "Crime de abuso de autoridade", "Exercício regular de direito", "Transgressão disciplinar"], a: 1, e: "Art. 13, I da Lei 13.869/2019." },
+  { m: "Legislação", q: "De acordo com o Estatuto do Desarmamento (Lei 10.826/2003), o porte de arma de fogo para guardas municipais:", o: ["É proibido", "É autorizado conforme requisitos legais e formação funcional", "Depende apenas de ordem verbal", "Vale só no almoço"], a: 1, e: "Art. 6º, III e IV da Lei 10.826/2003 e jurisprudência do STF." },
+  { m: "Legislação", q: "Conforme a Lei Maria da Penha, qual forma abaixo NÃO está listada como violência contra a mulher?", o: ["Patrimonial", "Moral", "Psicológica", "Tributária"], a: 3, e: "Art. 7º: física, psicológica, sexual, patrimonial e moral." },
+  { m: "Legislação", q: "Segundo a Lei 13.022/2014, a escolaridade mínima exigida para investidura no cargo de guarda municipal é:", o: ["Fundamental completo", "Médio completo", "Superior em Direito", "Técnico em segurança"], a: 1, e: "Art. 10, IV da Lei 13.022/2014." },  ,{ m: "Legislação", q: "Segundo a Lei 13.022/2014, o funcionamento das guardas municipais será acompanhado por órgãos próprios, permanentes, autônomos e com atribuições de fiscalização, investigação e auditoria, mediante controle:", o: ["Apenas externo pela Polícia Civil", "Interno, exercido por corregedoria, e externo, exercido por ouvidoria", "Exclusivo do Ministério Público Estadual", "Apenas do Tribunal de Contas"], a: 1, e: "Art. 13 da Lei 13.022/2014: corregedoria (interno) e ouvidoria (externo)." }
+  ,{ m: "Legislação", q: "Conforme o Estatuto Geral das Guardas Municipais, o cargo em comissão de comando da guarda municipal deverá ser provido por:", o: ["Qualquer cidadão indicado pelo prefeito", "Membros efetivos do quadro de carreira do órgão ou entidade", "Oficial da reserva das Forças Armadas obrigatoriamente", "Delegado de Polícia Civil cedido"], a: 1, e: "Art. 15 da Lei 13.022/2014: membros efetivos do quadro de carreira." }
+  ,{ m: "Legislação", q: "Pela Lei 13.022/2014, qual é o percentual mínimo de vagas reservadas para o sexo feminino nas guardas municipais?", o: ["10%", "15%", "20%", "30%"], a: 2, e: "Art. 15, § 1º da Lei 13.022/2014: mínimo de 20% das vagas." }
+  ,{ m: "Legislação", q: "São princípios mínimos de atuação das guardas municipais previstos no art. 3º da Lei 13.022/2014, EXCETO:", o: ["Proteção dos direitos humanos fundamentais", "Preservação da vida, redução do sofrimento e diminuição das perdas", "Patrulhamento preventivo", "Repressão judiciária e instauração de inquérito policial"], a: 3, e: "Inquérito policial é atribuição da polícia judiciária (Polícia Civil/Federal)." }
+  ,{ m: "Legislação", q: "De acordo com a Lei 13.022/2014, o guarda municipal, ao encaminhar o autor de infração penal ao delegado de polícia, deverá:", o: ["Lavrar o auto de prisão em flagrante", "Preservar o local do crime, quando possível e sempre que necessário", "Arbitrar fiança na delegacia", "Interrogar formalmente as testemunhas por escrito"], a: 1, e: "Art. 5º, XIV da Lei 13.022/2014." }
+  ,{ m: "Legislação", q: "Segundo a Lei 13.022/2014, a estrutura hierárquica da guarda municipal NÃO pode utilizar denominação idêntica à das forças militares, quanto aos:", o: ["Uniformes e viaturas", "Postos e graduações", "Cursos de formação", "Relatórios de ocorrência"], a: 1, e: "Art. 19 da Lei 13.022/2014: vedado uso de denominação idêntica aos postos e graduações militares." }
+  ,{ m: "Legislação", q: "Pela Lei 13.022/2014, a guarda municipal utilizará uniforme e equipamentos padronizados, preferencialmente na cor:", o: ["Verde-oliva", "Azul-marinho", "Preta", "Cinza-bandeirante"], a: 1, e: "Art. 21 da Lei 13.022/2014: preferencialmente na cor azul-marinho." }
+  ,{ m: "Legislação", q: "Conforme o Estatuto Geral das Guardas Municipais, para ocupação dos cargos em todos os níveis da carreira da guarda municipal, deverá ser observado o percentual mínimo de vagas para o sexo feminino, sendo a idade mínima para investidura de:", o: ["16 anos", "18 anos", "21 anos", "25 anos"], a: 1, e: "Art. 10, II da Lei 13.022/2014: idade mínima de 18 anos." }
+  ,{ m: "Legislação", q: "Segundo o Código de Trânsito Brasileiro (CTB), estacionar o veículo em vagas reservadas às pessoas com deficiência ou idosos, sem credencial que comprove tal condição, constitui infração:", o: ["Leve", "Média", "Grave", "Gravíssima"], a: 3, e: "Art. 181, XX do CTB: infração gravíssima." }
+  ,{ m: "Legislação", q: "De acordo com o CTB, transitar com o veículo em calçadas, passeios, passarelas, ciclovias, ciclofaixas, ilhas, refúgios e ajardinamentos é infração:", o: ["Média", "Grave", "Gravíssima com multa multiplicada por 3", "Leve"], a: 2, e: "Art. 193 do CTB: infração gravíssima, penalidade de multa (três vezes)." }
+  ,{ m: "Legislação", q: "Pelo CTB, avançar o sinal vermelho do semáforo ou o de parada obrigatória é infração:", o: ["Média", "Grave", "Gravíssima", "Leve"], a: 2, e: "Art. 208 do CTB: infração gravíssima." }
+  ,{ m: "Legislação", q: "Segundo o CTB, deixar o condutor ou passageiro de usar o cinto de segurança constitui infração:", o: ["Leve", "Média", "Grave, com retenção do veículo até colocação do cinto", "Gravíssima"], a: 2, e: "Art. 167 do CTB: infração grave, multa e retenção do veículo." }
+  ,{ m: "Legislação", q: "De acordo com o CTB, conduzir motocicleta, motoneta ou ciclomotor sem usar capacete de segurança com viseira ou óculos de proteção é infração:", o: ["Grave", "Gravíssima, com multa e suspensão do direito de dirigir", "Média", "Leve"], a: 1, e: "Art. 244, I do CTB: infração gravíssima, multa e suspensão do direito de dirigir." }
+  ,{ m: "Legislação", q: "No CTB, a ordem de prevalência na sinalização de trânsito coloca em primeiro lugar (acima de todas as outras normas e sinais):", o: ["Os sinais luminosos (semáforos)", "As ordens do agente de trânsito", "As placas de regulamentação", "As marcas viárias no solo"], a: 1, e: "Art. 89, I do CTB: as ordens do agente de trânsito prevalecem sobre as normas e sinais." }
+  ,{ m: "Legislação", q: "Conforme o Estatuto da Criança e do Adolescente (ECA), considera-se adolescente a pessoa entre:", o: ["10 e 16 anos", "12 e 18 anos de idade", "14 e 21 anos", "12 e 16 anos"], a: 1, e: "Art. 2º do ECA: entre doze e dezoito anos de idade." }
+  ,{ m: "Legislação", q: "Segundo o ECA, a conduta descrita como crime ou contravenção penal, quando praticada por criança ou adolescente, denomina-se:", o: ["Crime menor", "Ato infracional", "Delito juvenil", "Infração administrativa"], a: 1, e: "Art. 103 do ECA: considera-se ato infracional a conduta descrita como crime ou contravenção penal." }
+  ,{ m: "Legislação", q: "Pelo ECA, nenhum adolescente será privado de sua liberdade senão em flagrante de ato infracional ou por ordem escrita e fundamentada da:", o: ["Autoridade policial (Delegado)", "Autoridade judiciária competente", "Guarda Municipal", "Conselho Tutelar"], a: 1, e: "Art. 106 do ECA: somente flagrante ou ordem escrita da autoridade judiciária." }
+  ,{ m: "Legislação", q: "De acordo com o ECA, a internação antes da sentença (internação provisória) pode ser determinada pelo prazo máximo de:", o: ["15 dias", "30 dias", "45 dias", "90 dias"], a: 2, e: "Art. 108 do ECA: prazo máximo de quarenta e cinco dias." }
+  ,{ m: "Legislação", q: "Segundo o ECA, o Conselho Tutelar é órgão:", o: ["Jurisdicional vinculado ao Tribunal de Justiça", "Permanente e autônomo, não jurisdicional, encarregado pela sociedade de zelar pelo cumprimento dos direitos da criança e do adolescente", "Policial subordinado à Secretaria de Segurança", "Militar municipal"], a: 1, e: "Art. 131 do ECA." }
+  ,{ m: "Legislação", q: "Conforme o Estatuto da Pessoa Idosa (Lei 10.741/2003), é assegurada prioridade especial aos maiores de:", o: ["65 anos", "70 anos", "75 anos", "80 anos"], a: 3, e: "Art. 3º, § 2º da Lei 10.741/2003: dentre os idosos, é assegurada prioridade especial aos maiores de oitenta anos." }
+  ,{ m: "Legislação", q: "Segundo o Estatuto da Pessoa Idosa, aos maiores de 65 anos fica assegurada a gratuidade dos transportes coletivos públicos urbanos e semiurbanos, bastando que o idoso apresente:", o: ["Carteira de passe livre emitida pela prefeitura apenas", "Qualquer documento pessoal que faça prova de sua idade", "Atestado médico anual", "Comprovante de renda"], a: 1, e: "Art. 39, § 1º do Estatuto da Pessoa Idosa." }
+  ,{ m: "Legislação", q: "De acordo com a Lei de Drogas (Lei 11.343/2006), para determinar se a droga destinava-se a consumo pessoal, o juiz atenderá à natureza e à quantidade da substância apreendida, ao local e às condições da ação, às circunstâncias sociais e pessoais, bem como:", o: ["Apenas à confissão do acusado", "À conduta e aos antecedentes do agente", "Ao valor em dinheiro encontrado no bolso", "À opinião da testemunha"], a: 1, e: "Art. 28, § 2º da Lei 11.343/2006." }
+  ,{ m: "Legislação", q: "Segundo a Lei de Drogas, induzir, instigar ou auxiliar alguém ao uso indevido de droga constitui crime punido com:", o: ["Advertência verbal", "Detenção de 1 a 3 anos e multa", "Reclusão de 15 a 30 anos", "Apenas prestação de serviços"], a: 1, e: "Art. 33, § 2º da Lei 11.343/2006." }
+  ,{ m: "Legislação", q: "Pela Lei 11.343/2006, o crime de tráfico ilícito de drogas (Art. 33, caput) tem pena de reclusão de:", o: ["1 a 4 anos", "2 a 8 anos", "5 a 15 anos e pagamento de multa", "12 a 30 anos"], a: 2, e: "Art. 33 da Lei 11.343/2006: reclusão de 5 a 15 anos." }
+  ,{ m: "Legislação", q: "Conforme o Estatuto do Desarmamento (Lei 10.826/2003), possuir ou manter sob sua guarda arma de fogo, acessório ou munição, de uso permitido, em desacordo com determinação legal, no interior de sua residência ou dependência desta, configura:", o: ["Porte ilegal de arma de fogo", "Posse irregular de arma de fogo de uso permitido", "Comércio ilegal de arma", "Mera infração administrativa"], a: 1, e: "Art. 12 da Lei 10.826/2003: dentro de casa ou trabalho (sendo titular/responsável) é POSSE irregular." }
+  ,{ m: "Legislação", q: "Segundo o Estatuto do Desarmamento, disparar arma de fogo ou acionar munição em lugar habitado ou em suas adjacências, em via pública ou em direção a ela, desde que essa conduta não tenha como finalidade a prática de outro crime, é crime punido com:", o: ["Detenção de 1 a 2 anos", "Reclusão de 2 a 4 anos e multa", "Apenas multa", "Advertência"], a: 1, e: "Art. 15 da Lei 10.826/2003: reclusão de 2 a 4 anos e multa." }
+  ,{ m: "Legislação", q: "De acordo com o Estatuto do Desarmamento, o Certificado de Registro de Arma de Fogo (CRAF) autoriza o seu proprietário a:", o: ["Portar a arma na rua em qualquer estado", "Manter a arma de fogo exclusivamente no interior de sua residência ou domicílio, ou dependência desses, ou no seu local de trabalho (se for o titular/responsável legal)", "Emprestar a arma a familiares", "Entrar armado em bancos e estádios"], a: 1, e: "Art. 5º da Lei 10.826/2003." },{ m: "Legislação", q: "Conforme a Lei Maria da Penha (Lei 11.340/2006), constatada a prática de violência doméstica e familiar contra a mulher, o juiz poderá aplicar ao agressor medidas protetivas de urgência, entre elas:", o: ["Afastamento do lar, domicílio ou local de convivência com a ofendida", "Prestação de fiança dobrada apenas", "Trabalho forçado", "Suspensão do título de eleitor"], a: 0, e: "Art. 22, II da Lei 11.340/2006." }
+,{ m: "Legislação", q: "Segundo a Lei Maria da Penha, nas ações penais públicas condicionadas à representação da ofendida de que trata esta Lei, só será admitida a renúncia à representação perante o:", o: ["Delegado de Polícia, na delegacia", "Juiz, em audiência especialmente designada com tal finalidade, antes do recebimento da denúncia e ouvido o Ministério Público", "Comandante da Guarda Municipal", "Escrivão de polícia"], a: 1, e: "Art. 16 da Lei 11.340/2006." }
+,{ m: "Legislação", q: "De acordo com a Lei Maria da Penha, é vedada a aplicação, nos casos de violência doméstica e familiar contra a mulher, de penas de:", o: ["Prisão preventiva", "Cesta básica ou outras de prestação pecuniária, bem como a substituição de pena que implique o pagamento isolado de multa", "Detenção", "Reclusão"], a: 1, e: "Art. 17 da Lei 11.340/2006." }
+,{ m: "Legislação", q: "Segundo a Lei de Abuso de Autoridade (Lei 13.869/2019), os crimes previstos nessa lei exigem que o agente atue com a finalidade específica de:", o: ["Cumprir a lei com rigor", "Prejudicar outrem ou beneficiar a si mesmo ou a terceiro, ou, ainda, por mero capricho ou satisfação pessoal", "Agir por negligência ou imprudência culposa", "Apenas errar na interpretação da lei"], a: 1, e: "Art. 1º, § 1º da Lei 13.869/2019: dolo específico (não existe abuso de autoridade culposo)." }
+,{ m: "Legislação", q: "Conforme a Lei de Abuso de Autoridade, a divergência na interpretação de lei ou na avaliação de fatos e provas:", o: ["Configura crime de abuso de autoridade", "Não configura abuso de autoridade", "Gera demissão automática", "É punida com detenção"], a: 1, e: "Art. 1º, § 2º da Lei 13.869/2019." }
+,{ m: "Legislação", q: "De acordo com a Lei de Abuso de Autoridade (Art. 15), constranger a depor, sob ameaça de prisão, pessoa que, em razão de função, ministério, ofício ou profissão, deva guardar segredo ou resguardar sigilo constitui:", o: ["Exercício regular da função", "Crime de abuso de autoridade", "Fato atípico", "Infração de trânsito"], a: 1, e: "Art. 15 da Lei 13.869/2019." }
+,{ m: "Legislação", q: "Segundo a Lei de Abuso de Autoridade (Art. 22), invadir ou adentrar, clandestina ou astuciosamente, ou à revelia da vontade do ocupante, imóvel alheio ou suas dependências, sem determinação judicial ou fora das condições estabelecidas em lei, é crime punido com:", o: ["Detenção de 1 a 4 anos e multa", "Apenas advertência", "Reclusão de 10 anos", "Multa administrativa"], a: 0, e: "Art. 22 da Lei 13.869/2019." }
+,{ m: "Legislação", q: "Pela Lei 13.869/2019 (Art. 12), deixar injustificadamente de comunicar prisão em flagrante à autoridade judiciária no prazo legal constitui:", o: ["Mera irregularidade sem crime", "Crime de abuso de autoridade", "Crime de peculato", "Crime de prevaricação comum"], a: 1, e: "Art. 12 da Lei 13.869/2019." }
+,{ m: "Legislação", q: "Segundo a Lei 13.869/2019 (Art. 16), deixar de identificar-se ou identificar-se falsamente ao preso por ocasião de sua captura ou quando deva fazê-lo durante sua detenção ou prisão constitui:", o: ["Medida de segurança permitida", "Crime de abuso de autoridade", "Exercício regular de direito", "Ato lícito"], a: 1, e: "Art. 16 da Lei 13.869/2019." }
+,{ m: "Legislação", q: "Conforme o CTB, recusar-se a ser submetido a teste, exame clínico, perícia ou outro procedimento que permita certificar influência de álcool ou outra substância psicoativa (Art. 165-A) gera:", o: ["Nenhuma penalidade por ser direito ao silêncio", "Infração gravíssima, multa (10x) e suspensão do direito de dirigir por 12 meses", "Infração leve", "Apenas retenção do veículo"], a: 1, e: "Art. 165-A do CTB." }
+,{ m: "Legislação", q: "De acordo com o ECA (Art. 244-B), corromper ou facilitar a corrupção de menor de 18 anos, com ele praticando infração penal ou induzindo-o a praticá-la, é:", o: ["Fato atípico", "Crime punido com reclusão de 1 a 4 anos", "Infração administrativa leve", "Apenas ato infracional"], a: 1, e: "Art. 244-B do ECA." }
+,{ m: "Legislação", q: "Segundo o Estatuto do Idoso (Art. 96), discriminar pessoa idosa, impedindo ou dificultando seu acesso a operações bancárias, aos meios de transporte, ao direito de contratar ou por qualquer outro meio ou instrumento necessário ao exercício da cidadania, por motivo de idade, constitui:", o: ["Mera infração civil", "Crime punido com reclusão de 6 meses a 1 ano e multa", "Conduta atípica", "Contravenção"], a: 1, e: "Art. 96 da Lei 10.741/2003." }
+,{ m: "Legislação", q: "De acordo com a Lei 13.022/2014, o uso progressivo da força pela guarda municipal deve observar, entre outros, os princípios da:", o: ["Arbitrariedade e sigilo", "Legalidade, necessidade, razoabilidade e proporcionalidade", "Vingança e retaliação", "Força máxima imediata"], a: 1, e: "Art. 3º e diretrizes de uso diferenciado da força." },  ,{ m: "Legislação", q: "Segundo o art. 4º da Lei 13.022/2014, é competência geral das guardas municipais a proteção de bens, serviços, logradouros públicos municipais e:", o: ["Instalações do Município", "Rodovias federais concedidas", "Presídios estaduais", "Quartéis das Forças Armadas"], a: 0, e: "Art. 4º da Lei 13.022/2014: proteção de bens, serviços, logradouros públicos municipais e instalações do Município." }
+  ,{ m: "Legislação", q: "Conforme o art. 5º da Lei 13.022/2014, são competências específicas das guardas municipais, respeitadas as competências dos órgãos federais e estaduais, EXCETO:", o: ["Zelar pelos bens, equipamentos e prédios públicos do Município", "Prevenir e inibir, pela presença e vigilância, infrações penais ou administrativas que atentem contra os bens, serviços e instalações municipais", "Atuar, preventiva e permanentemente, no território do Município, para a proteção sistêmica da população", "Presidir inquéritos policiais de crimes dolosos contra a vida"], a: 3, e: "Presidir inquérito policial é atribuição exclusiva de Delegado de Polícia." }
+  ,{ m: "Legislação", q: "De acordo com o art. 6º da Lei 13.022/2014, o Município pode criar, por lei, sua guarda municipal, sendo esta subordinada ao:", o: ["Governador do Estado", "Chefe do Poder Executivo municipal (Prefeito)", "Comandante-Geral da Polícia Militar", "Presidente da Câmara Municipal"], a: 1, e: "Art. 6º, parágrafo único: subordinada ao chefe do Poder Executivo municipal." }
+  ,{ m: "Legislação", q: "Segundo o art. 7º da Lei 13.022/2014, as guardas municipais não poderão ter efetivo superior a qual percentual da população em Municípios com mais de 50.000 e menos de 500.000 habitantes (faixa populacional de Viana/ES)?", o: ["0,4%", "0,3%", "0,2%", "0,5%"], a: 1, e: "Art. 7º, II: 0,3% da população em municípios com mais de 50.000 e menos de 500.000 habitantes." }
+  ,{ m: "Legislação", q: "Pela Lei 13.022/2014 (Art. 11), o exercício das atribuições dos cargos da guarda municipal requer capacitação específica, com matriz curricular compatível com suas atividades, podendo ser adaptada a matriz curricular nacional elaborada pela:", o: ["Secretaria Nacional de Segurança Pública (SENASP)", "Polícia Rodoviária Federal", "Controladoria-Geral da União", "Agência Brasileira de Inteligência"], a: 0, e: "Art. 11, parágrafo único: matriz curricular nacional da SENASP." }
+  ,{ m: "Legislação", q: "Conforme o art. 14 da Lei 13.022/2014, para efeito do disposto no inciso I do caput do art. 13, a guarda municipal terá código de conduta próprio, conforme dispuser:", o: ["Decreto presidencial", "Lei municipal", "Portaria da Polícia Militar", "Resolução do CONTRAN"], a: 1, e: "Art. 14: código de conduta próprio, conforme dispuser lei municipal." }
+  ,{ m: "Legislação", q: "Segundo o art. 16 da Lei 13.022/2014, aos guardas municipais é autorizado o porte de arma de fogo, conforme previsto em lei, sendo que o direito ao porte pode ser suspenso em razão de:", o: ["Férias regulamentares", "Restrição médica, decisão judicial ou justificativa da adoção da medida pelo respectivo dirigente", "Mudança de bairro residencial", "Licença-prêmio"], a: 1, e: "Art. 16, parágrafo único da Lei 13.022/2014." }
+  ,{ m: "Legislação", q: "De acordo com o art. 17 da Lei 13.022/2014, a Agência Nacional de Telecomunicações (Anatel) destinará linha telefônica de número único e de alcance nacional para as guardas municipais, qual seja o número:", o: ["190", "153", "199", "193"], a: 1, e: "Art. 17 da Lei 13.022/2014: telefone 153." }
+  ,{ m: "Legislação", q: "Segundo o Código de Trânsito Brasileiro (CTB, Art. 29), os veículos destinados a socorro de incêndio e salvamento, os de polícia, os de fiscalização e operação de trânsito e as ambulâncias, além de prioridade no trânsito, gozam de livre circulação, estacionamento e parada quando:", o: ["Em qualquer deslocamento administrativo de rotina", "Em serviço de urgência, de policiamento ostensivo ou de preservação da ordem pública, devidamente identificados por dispositivos regulamentares de alarme sonoro e iluminação intermitente", "Apenas com os faróis altos ligados", "Estiverem transportando autoridades civis"], a: 1, e: "Art. 29, VII do CTB." }
+  ,{ m: "Legislação", q: "Conforme o art. 61 do CTB, onde não existir sinalização regulamentadora, a velocidade máxima nas vias urbanas locais será de:", o: ["20 km/h", "30 km/h", "40 km/h", "60 km/h"], a: 1, e: "Art. 61, § 1º, I, 'd' do CTB: vias locais = 30 km/h (coletoras 40, arteriais 60, trânsito rápido 80)." }
+  ,{ m: "Legislação", q: "Pelo art. 61 do CTB, onde não existir sinalização regulamentadora, a velocidade máxima nas vias urbanas arteriais será de:", o: ["40 km/h", "60 km/h", "80 km/h", "90 km/h"], a: 1, e: "Art. 61, § 1º, I, 'b' do CTB: vias arteriais = 60 km/h." }
+  ,{ m: "Legislação", q: "Segundo o art. 181 do CTB, estacionar o veículo nas esquinas e a menos de cinco metros do bordo do alinhamento da via transversal constitui infração:", o: ["Leve", "Média, com remoção do veículo", "Grave", "Gravíssima"], a: 1, e: "Art. 181, I do CTB: infração média, penalidade de multa e medida administrativa de remoção do veículo." }
+  ,{ m: "Legislação", q: "De acordo com o art. 162, I do CTB, dirigir veículo sem possuir Carteira Nacional de Habilitação, Permissão para Dirigir ou Autorização para Conduzir Ciclomotor é infração:", o: ["Grave", "Gravíssima, com multa multiplicada por 3 e retenção do veículo até apresentação de condutor habilitado", "Média", "Leve"], a: 1, e: "Art. 162, I do CTB." }
+  ,{ m: "Legislação", q: "Conforme o art. 256 do CTB, são penalidades aplicáveis pela autoridade de trânsito às infrações previstas no Código, EXCETO:", o: ["Advertência por escrito e multa", "Suspensão do direito de dirigir e cassação da CNH", "Frequência obrigatória em curso de reciclagem", "Remoção do veículo ao depósito (medida administrativa)"], a: 3, e: "Remoção do veículo é medida administrativa (art. 269), não penalidade (art. 256)." }
+  ,{ m: "Legislação", q: "Segundo o ECA (Art. 105), ao ato infracional praticado por criança corresponderão as medidas previstas no art. 101, denominadas:", o: ["Medidas socioeducativas de internação", "Medidas específicas de proteção", "Penas restritivas de direitos", "Sanções penais juvenis"], a: 1, e: "Art. 105 do ECA: criança não recebe medida socioeducativa, apenas medidas de proteção." }
+  ,{ m: "Legislação", q: "Conforme o art. 112 do ECA, verificada a prática de ato infracional pelo adolescente, a autoridade competente poderá aplicar as seguintes medidas socioeducativas, EXCETO:", o: ["Advertência e obrigação de reparar o dano", "Prestação de serviços à comunidade e liberdade assistida", "Inserção em regime de semiliberdade e internação em estabelecimento educacional", "Pena de reclusão em penitenciária comum"], a: 3, e: "Art. 112 do ECA." }
+  ,{ m: "Legislação", q: "Segundo o art. 121 do ECA, a medida socioeducativa de internação não comporta prazo determinado, devendo sua manutenção ser reavaliada, mediante decisão fundamentada, no máximo a cada:", o: ["3 meses", "6 meses", "1 ano", "2 anos"], a: 1, e: "Art. 121, § 2º do ECA: reavaliada no máximo a cada 6 meses, e o período máximo não excederá 3 anos." }
+  ,{ m: "Legislação", q: "De acordo com o art. 83 do ECA, nenhuma criança ou adolescente menor de 16 anos poderá viajar para fora da comarca onde reside desacompanhado dos pais ou dos responsáveis sem expressa autorização:", o: ["Do Conselho Tutelar", "Judicial", "Do Delegado de Polícia", "Da Guarda Municipal"], a: 1, e: "Art. 83 do ECA (alterado pela Lei 13.812/2019: menor de 16 anos precisa de autorização judicial)." }
+  ,{ m: "Legislação", q: "Segundo o Estatuto da Pessoa Idosa (Art. 1º), é instituído o Estatuto destinado a regular os direitos assegurados às pessoas com idade igual ou superior a:", o: ["55 anos", "60 anos", "65 anos", "70 anos"], a: 1, e: "Art. 1º da Lei 10.741/2003: idade igual ou superior a 60 anos." }
+  ,{ m: "Legislação", q: "Conforme o art. 40 do Estatuto da Pessoa Idosa, no sistema de transporte coletivo interestadual observar-se-á a reserva de quantas vagas gratuitas por veículo para idosos com renda igual ou inferior a 2 salários-mínimos?", o: ["1 vaga", "2 vagas", "4 vagas", "5 vagas"], a: 1, e: "Art. 40, I da Lei 10.741/2003: 2 vagas gratuitas por veículo." }
+  ,{ m: "Legislação", q: "De acordo com o art. 99 do Estatuto da Pessoa Idosa, expor a perigo a integridade e a saúde, física ou psíquica, do idoso, submetendo-o a condições desumanas ou degradantes ou privando-o de alimentos e cuidados indispensáveis, quando obrigado a fazê-lo, é crime punido com:", o: ["Detenção de 2 meses a 1 ano e multa", "Apenas advertência", "Multa administrativa", "Reclusão de 10 anos"], a: 0, e: "Art. 99 da Lei 10.741/2003." }
+  ,{ m: "Legislação", q: "Segundo a Lei de Drogas (Art. 28, § 3º), as penas de prestação de serviços à comunidade e medida educativa de comparecimento a programa ou curso educativo para o usuário de drogas serão aplicadas pelo prazo máximo de:", o: ["3 meses", "5 meses (e até 10 meses em caso de reincidência)", "1 ano", "2 anos"], a: 1, e: "Art. 28, §§ 3º e 4º da Lei 11.343/2006." }
+  ,{ m: "Legislação", q: "Conforme o art. 35 da Lei 11.343/2006, associarem-se duas ou mais pessoas para o fim de praticar, reiteradamente ou não, crimes de tráfico de drogas configura o crime de associação para o tráfico, com pena de reclusão de:", o: ["1 a 3 anos", "3 a 10 anos e pagamento de multa", "5 a 15 anos", "2 a 5 anos"], a: 1, e: "Art. 35 da Lei 11.343/2006." },{ m: "Legislação", q: "Pelo art. 40 da Lei de Drogas, as penas dos crimes de tráfico são aumentadas de um sexto a dois terços se a infração tiver sido cometida nas dependências ou imediações de:", o: ["Estabelecimentos prisionais, de ensino ou hospitalares", "Residências particulares", "Rodovias municipais desertas", "Propriedades rurais privadas"], a: 0, e: "Art. 40, III da Lei 11.343/2006." }
+,{ m: "Legislação", q: "Segundo o Estatuto do Desarmamento (Art. 14), portar, deter, adquirir, fornecer, receber, ter em depósito, transportar, ceder, ainda que gratuitamente, emprestar, remeter, empregar, manter sob guarda ou ocultar arma de fogo, acessório ou munição, de uso permitido, sem autorização e em desacordo com determinação legal, configura:", o: ["Posse irregular de arma de fogo", "Porte ilegal de arma de fogo de uso permitido", "Omissão de cautela", "Comércio ilegal"], a: 1, e: "Art. 14 da Lei 10.826/2003 (fora de casa/trabalho = Porte ilegal)." }
+,{ m: "Legislação", q: "Conforme o art. 13 do Estatuto do Desarmamento, deixar de observar as cautelas necessárias para impedir que menor de 18 anos ou pessoa portadora de deficiência mental se apodere de arma de fogo que esteja sob sua posse ou que seja de sua propriedade configura o crime de:", o: ["Porte ilegal", "Omissão de cautela", "Disparo de arma de fogo", "Tráfico internacional"], a: 1, e: "Art. 13 da Lei 10.826/2003: Omissão de cautela (detenção de 1 a 2 anos e multa)." }
+,{ m: "Legislação", q: "De acordo com o art. 16 do Estatuto do Desarmamento, portar, possuir, adquirir, transportar ou fornecer arma de fogo com numeração, marca ou qualquer outro sinal de identificação raspado, suprimido ou adulterado equipara-se, nas mesmas penas, ao crime de:", o: ["Posse ou porte ilegal de arma de fogo de uso restrito", "Omissão de cautela", "Posse irregular de uso permitido", "Infração administrativa"], a: 0, e: "Art. 16, § 1º, IV da Lei 10.826/2003." }
+,{ m: "Legislação", q: "Segundo a Lei Maria da Penha (Art. 5º), configura violência doméstica e familiar contra a mulher qualquer ação ou omissão baseada no gênero que lhe cause morte, lesão, sofrimento físico, sexual ou psicológico e dano moral ou patrimonial, no âmbito da unidade doméstica, da família ou em qualquer relação íntima de afeto, independentemente de:", o: ["Idade da vítima", "Coabitação", "Existência de filhos", "Estado civil registrado"], a: 1, e: "Art. 5º, III da Lei 11.340/2006: independentemente de coabitação." }
+,{ m: "Legislação", q: "Conforme o art. 12-C da Lei Maria da Penha, verificada a existência de risco atual ou iminente à vida ou à integridade física ou psicológica da mulher em situação de violência doméstica, o agressor será imediatamente afastado do lar, domicílio ou local de convivência pela autoridade judicial, pelo delegado de polícia (quando o Município não for sede de comarca) ou pelo policial (quando não houver delegado disponível), devendo o juiz ser comunicado no prazo máximo de:", o: ["12 horas", "24 horas", "48 horas", "5 dias"], a: 1, e: "Art. 12-C, § 1º da Lei 11.340/2006: comunicado ao juiz no prazo máximo de 24 horas." }
+,{ m: "Legislação", q: "De acordo com o art. 24-A da Lei Maria da Penha, descumprir decisão judicial que defere medidas protetivas de urgência previstas nesta Lei configura crime punido com:", o: ["Apenas multa", "Reclusão, de 2 a 5 anos, e multa", "Advertência verbal", "Detenção de 15 dias"], a: 1, e: "Art. 24-A da Lei 11.340/2006 (pena atualizada pela Lei 14.994/2024: reclusão de 2 a 5 anos e multa)." }
+,{ m: "Legislação", q: "Segundo o art. 41 da Lei Maria da Penha, aos crimes praticados com violência doméstica e familiar contra a mulher, independentemente da pena prevista, NÃO se aplica a:", o: ["Prisão em flagrante", "Lei nº 9.099/1995 (Juizados Especiais Criminais - transação penal e suspensão condicional do processo)", "Ação penal pública", "Legítima defesa"], a: 1, e: "Art. 41 da Lei 11.340/2006 e Súmula 536 do STJ." }
+,{ m: "Legislação", q: "Conforme o art. 2º da Lei de Abuso de Autoridade (Lei 13.869/2019), é sujeito ativo do crime de abuso de autoridade qualquer agente público, servidor ou não, da administração direta, indireta ou fundacional de qualquer dos Poderes, reputando-se agente público todo aquele que exerce mandato, cargo, emprego ou função:", o: ["Apenas mediante concurso público efetivo", "Ainda que transitoriamente ou sem remuneração, por eleição, nomeação, designação, contratação ou qualquer outra forma de investidura ou vínculo", "Exclusivamente na esfera federal", "Apenas com porte de arma"], a: 1, e: "Art. 2º, parágrafo único da Lei 13.869/2019." }
+,{ m: "Legislação", q: "Segundo o art. 4º da Lei 13.869/2019, são efeitos da condenação por crime de abuso de autoridade, condicionados à ocorrência de reincidência em crime de abuso de autoridade e não automáticos (devendo ser declarados motivadamente na sentença):", o: ["Apenas pagamento de multa", "A inabilitação para o exercício de cargo, mandato ou função pública, pelo período de 1 a 5 anos, e a perda do cargo, do mandato ou da função pública", "A prisão perpétua", "A cassação dos direitos políticos por 20 anos"], a: 1, e: "Art. 4º, II e III e parágrafo único da Lei 13.869/2019." }
+,{ m: "Legislação", q: "De acordo com o art. 13, II da Lei 13.869/2019, constranger o preso ou o detento, mediante violência, grave ameaça ou redução de sua capacidade de resistência, a submeter-se a situação vexatória ou a constrangimento não autorizado em lei configura:", o: ["Exercício regular do poder de polícia", "Crime de abuso de autoridade", "Mera falta disciplinar", "Fato atípico"], a: 1, e: "Art. 13, II da Lei 13.869/2019." }
+,{ m: "Legislação", q: "Conforme o art. 20 da Lei 13.869/2019, impedir, sem justa causa, a entrevista pessoal e reservada do preso com seu advogado constitui:", o: ["Medida cautelar válida", "Crime de abuso de autoridade", "Prerrogativa da autoridade policial", "Infração administrativa leve"], a: 1, e: "Art. 20 da Lei 13.869/2019." }
+,{ m: "Legislação", q: "Segundo o art. 21 da Lei 13.869/2019, manter presos de ambos os sexos na mesma cela ou espaço de confinamento constitui:", o: ["Fato atípico se faltar vaga", "Crime de abuso de autoridade", "Infração civil apenas", "Ato discricionário"], a: 1, e: "Art. 21 da Lei 13.869/2019." }
+,{ m: "Legislação", q: "De acordo com o art. 30 da Lei 13.869/2019, dar início ou proceder à persecução penal, civil ou administrativa sem justa causa fundamentada ou contra quem sabe inocente configura:", o: ["Dever de ofício", "Crime de abuso de autoridade", "Exercício regular de direito", "Erro escusável"], a: 1, e: "Art. 30 da Lei 13.869/2019." }
+,{ m: "Legislação", q: "Segundo o art. 33 da Lei 13.869/2019, exigir informação ou cumprimento de obrigação, inclusive o dever de fazer ou de não fazer, sem expresso amparo legal constitui:", o: ["Poder de polícia legítimo", "Crime de abuso de autoridade", "Ato administrativo vinculado", "Contravenção"], a: 1, e: "Art. 33 da Lei 13.869/2019." }
+,{ m: "Legislação", q: "Conforme o CTB (Art. 244, V), conduzir motocicleta, motoneta ou ciclomotor transportando criança menor de quantos anos de idade (ou que não tenha condições de cuidar de sua própria segurança) é infração gravíssima?", o: ["7 anos", "10 anos", "12 anos", "14 anos"], a: 1, e: "Art. 244, V do CTB (alterado pela Lei 14.071/2020: menor de 10 anos de idade)." }
+,{ m: "Legislação", q: "Segundo o CTB (Art. 173), disputar corrida (racha) em via pública configura infração:", o: ["Grave", "Gravíssima, com multa multiplicada por 10, suspensão do direito de dirigir e apreensão do veículo", "Média", "Leve"], a: 1, e: "Art. 173 do CTB." },
+  { m: "Direito", q: "Conforme o art. 144, § 8º da CF/88, os Municípios podem constituir guardas municipais para proteger:", o: ["Seus bens, serviços e instalações", "Apenas escolas", "Fronteiras estaduais", "Prédios do Judiciário"], a: 0, e: "CF/88, Art. 144, § 8º." },
+  { m: "Direito", q: "No Código Penal (Art. 312), apropriar-se o funcionário público de bem móvel de que tem posse pelo cargo é:", o: ["Concussão", "Corrupção passiva", "Peculato", "Prevaricação"], a: 2, e: "Art. 312 do CP: Peculato." },
+  { m: "Direito", q: "Quais são os 5 princípios expressos da Administração Pública no art. 37 da CF/88?", o: ["LIMPE (Legalidade, Impessoalidade, Moralidade, Publicidade, Eficiência)", "Legalidade, Isonomia, Motivação, Proporcionalidade, Eficácia", "Liberdade, Impessoalidade, Moralidade, Publicidade, Eficiência", "Legitimidade, Imparcialidade, Moralidade, Publicidade, Economia"], a: 0, e: "Mnemônico LIMPE." },
+  { m: "Direito", q: "Pelo Código Penal (Art. 25), age em legítima defesa quem:", o: ["Salva de perigo atual direito próprio", "Repele injusta agressão, atual ou iminente, usando moderadamente dos meios necessários", "Cumpre dever legal", "Age sob coação"], a: 1, e: "Art. 25 do CP." },
+  { m: "Direito", q: "O poder administrativo que permite apurar infrações e aplicar penalidades aos servidores públicos é o:", o: ["Poder Regulamentar", "Poder Disciplinar", "Poder Vinculado", "Poder de Polícia"], a: 1, e: "Poder Disciplinar." },
+  { m: "Direito", q: "No Código Penal, exigir vantagem indevida em razão da função caracteriza:", o: ["Corrupção passiva", "Concussão", "Prevaricação", "Condescendência criminosa"], a: 1, e: "Art. 316 do CP: o verbo 'exigir' define concussão." },{ m: "Direito", q: "Segundo o art. 5º da Constituição Federal, todos são iguais perante a lei, sem distinção de qualquer natureza, garantindo-se aos brasileiros e aos estrangeiros residentes no País a inviolabilidade do direito à:", o: ["Vida, à liberdade, à igualdade, à segurança e à propriedade", "Vida, ao emprego público, à moradia gratuita e à propriedade", "Liberdade, ao voto obrigatório, à propriedade e à herança", "Segurança, à isenção tributária, à vida e à igualdade"], a: 0, e: "Caput do art. 5º da CF/88." }
+  ,{ m: "Direito", q: "Conforme o art. 5º, III da CF/88, ninguém será submetido a:", o: ["Prisão em flagrante", "Tortura nem a tratamento desumano ou degradante", "Identificação criminal em qualquer hipótese", "Busca pessoal fundada"], a: 1, e: "Art. 5º, III da CF/88." }
+  ,{ m: "Direito", q: "Segundo a CF/88 (Art. 5º, XLII), a prática do racismo constitui crime:", o: ["Afiançável e prescritível", "Inafiançável e imprescritível, sujeito à pena de reclusão", "Inafiançável, porém prescritível em 20 anos", "Punido apenas com detenção"], a: 1, e: "Art. 5º, XLII da CF/88: inafiançável e imprescritível." }
+  ,{ m: "Direito", q: "De acordo com a CF/88 (Art. 5º, LXI), ninguém será preso senão:", o: ["Por ordem verbal do delegado", "Em flagrante delito ou por ordem escrita e fundamentada de autoridade judiciária competente, salvo nos casos de transgressão militar ou crime propriamente militar", "Para averiguação de antecedentes", "Por determinação do prefeito municipal"], a: 1, e: "Art. 5º, LXI da CF/88." }
+  ,{ m: "Direito", q: "Conforme o art. 5º, LXVIII da CF/88, conceder-se-á habeas corpus sempre que alguém sofrer ou se achar ameaçado de sofrer violência ou coação em sua:", o: ["Propriedade privada", "Liberdade de locomoção, por ilegalidade ou abuso de poder", "Honra subjetiva", "Atividade empresarial"], a: 1, e: "Art. 5º, LXVIII da CF/88." }
+  ,{ m: "Direito", q: "Segundo o art. 144 da CF/88, a segurança pública, dever do Estado, direito e responsabilidade de todos, é exercida para a preservação da ordem pública e da incolumidade das pessoas e do patrimônio, através dos seguintes órgãos, EXCETO:", o: ["Polícia Federal e Polícia Rodoviária Federal", "Polícia Ferroviária Federal e Polícias Civis", "Polícias Militares, Corpos de Bombeiros Militares e Polícias Penais", "Forças Armadas (Exército, Marinha e Aeronáutica)"], a: 3, e: "Forças Armadas estão no art. 142 (Defesa da Pátria), não no rol do caput do art. 144." }
+  ,{ m: "Direito", q: "De acordo com a CF/88, às polícias civis, dirigidas por delegados de polícia de carreira, incumbem, ressalvada a competência da União:", o: ["O policiamento ostensivo e a preservação da ordem pública", "As funções de polícia judiciária e a apuração de infrações penais, exceto as militares", "A defesa civil estadual", "O patrulhamento de rodovias federais"], a: 1, e: "Art. 144, § 4º da CF/88." }
+  ,{ m: "Direito", q: "Segundo a CF/88, às polícias militares cabem:", o: ["As funções de polícia judiciária", "A polícia ostensiva e a preservação da ordem pública", "A guarda de fronteiras nacionais", "A fiscalização de portos e aeroportos"], a: 1, e: "Art. 144, § 5º da CF/88." }
+  ,{ m: "Direito", q: "No Direito Constitucional, são brasileiros natos os nascidos na República Federativa do Brasil, ainda que de pais estrangeiros, desde que estes:", o: ["Tenham visto permanente há 5 anos", "Não estejam a serviço de seu país", "Falem língua portuguesa", "Possuam imóveis no Brasil"], a: 1, e: "Art. 12, I, 'a' da CF/88." }
+  ,{ m: "Direito", q: "Conforme o art. 37, II da CF/88, o prazo de validade do concurso público será de:", o: ["Até 1 ano, prorrogável uma vez por igual período", "Até 2 anos, prorrogável uma vez, por igual período", "4 anos improrrogáveis", "Até 3 anos"], a: 1, e: "Art. 37, III da CF/88: até dois anos, prorrogável uma vez, por igual período." }
+  ,{ m: "Direito", q: "No Direito Administrativo, os atos administrativos possuem atributos específicos. O atributo pelo qual o ato administrativo presume-se verdadeiro e conforme o direito até prova em contrário chama-se:", o: ["Imperatividade", "Autoexecutoriedade", "Presunção de legitimidade e veracidade", "Tipicidade"], a: 2, e: "Presunção de legitimidade/veracidade (relativa / juris tantum)." }
+  ,{ m: "Direito", q: "O atributo pelo qual a Administração Pública pode executar diretamente suas decisões sem precisar de autorização prévia do Poder Judiciário denomina-se:", o: ["Autoexecutoriedade", "Publicidade", "Impessoalidade", "Motivação"], a: 0, e: "Autoexecutoriedade (ex.: guinchar veículo estacionado irregularmente)." }
+  ,{ m: "Direito", q: "São elementos (requisitos) essenciais de validade do ato administrativo:", o: ["Competência, Finalidade, Forma, Motivo e Objeto", "Legalidade, Impessoalidade, Moralidade, Publicidade e Eficiência", "Autorização, Licença, Permissão, Concessão e Decreto", "Dolo, Culpa, Nexo, Conduta e Resultado"], a: 0, e: "Mnemônico CO-FI-FO-MO-OB." }
+  ,{ m: "Direito", q: "No Direito Administrativo, a anulação de um ato administrativo ilegal pode ser feita pela própria Administração Pública (princípio da autotutela) ou pelo:", o: ["Poder Legislativo apenas", "Poder Judiciário", "Tribunal de Contas apenas", "Particular interessado"], a: 1, e: "Súmula 473 do STF: Administração pode anular seus próprios atos ilegais, e o Judiciário também quando provocado." }
+  ,{ m: "Direito", q: "A revogação de um ato administrativo lícito ocorre por razões de:", o: ["Ilegalidade e vício de forma", "Conveniência e oportunidade (mérito administrativo), operando efeitos ex nunc (não retroativos)", "Ordem judicial obrigatória", "Incompetência absoluta"], a: 1, e: "Revogação = mérito administrativo (conveniência e oportunidade)." }
+  ,{ m: "Direito", q: "O poder administrativo que faculta à Administração condicionar e restringir o uso e gozo de bens, atividades e direitos individuais em benefício da coletividade é o:", o: ["Poder Hierárquico", "Poder de Polícia", "Poder Disciplinar", "Poder Regulamentar"], a: 1, e: "Art. 78 do CTN: definição de Poder de Polícia." }
+  ,{ m: "Direito", q: "Segundo o art. 37, § 6º da CF/88, as pessoas jurídicas de direito público responderão pelos danos que seus agentes, nessa qualidade, causarem a terceiros com base na teoria da responsabilidade:", o: ["Subjetiva, exigindo prova de dolo do Estado", "Objetiva (risco administrativo), assegurado o direito de regresso contra o responsável nos casos de dolo ou culpa", "Integral absoluta sem excludentes", "Inexistente"], a: 1, e: "Art. 37, § 6º da CF/88: responsabilidade objetiva do Estado e subjetiva do agente em regresso." }
+  ,{ m: "Direito", q: "No Direito Administrativo, a descentralização administrativa ocorre quando o Estado cria entidades com personalidade jurídica própria (Administração Indireta), que são:", o: ["Ministérios, Secretarias e Departamentos", "Autarquias, Fundações Públicas, Empresas Públicas e Sociedades de Economia Mista", "Prefeituras e Câmaras Municipais", "Comissões parlamentares"], a: 1, e: "Administração Indireta: Autarquias, Fundações, Empresas Públicas e Sociedades de Economia Mista." }
+  ,{ m: "Direito", q: "No Código Penal (Art. 14), diz-se o crime tentado quando:", o: ["Nele se reúnem todos os elementos de sua definição legal", "Iniciada a execução, não se consuma por circunstâncias alheias à vontade do agente", "O agente desiste voluntariamente de prosseguir na execução", "O agente apenas cogita praticar o delito"], a: 1, e: "Art. 14, II do Código Penal." }
+  ,{ m: "Direito", q: "Segundo o Código Penal (Art. 23), NÃO há crime quando o agente pratica o fato em:", o: ["Estado de necessidade, legítima defesa, estrito cumprimento de dever legal ou exercício regular de direito", "Embriaguez voluntária completa", "Emoção ou paixão violenta", "Coação moral resistível"], a: 0, e: "Excludentes de ilicitude (Art. 23 do CP)." }
+  ,{ m: "Direito", q: "No Código Penal (Art. 24), considera-se em estado de necessidade quem pratica o fato para:", o: ["Repelir injusta agressão atual ou iminente", "Salvar de perigo atual, que não provocou por sua vontade, nem podia de outro modo evitar, direito próprio ou alheio, cujo sacrifício, nas circunstâncias, não era razoável exigir-se", "Cumprir ordem manifestamente ilegal", "Vingar ofensa anterior"], a: 1, e: "Art. 24 do Código Penal." }
+  ,{ m: "Direito", q: "Pelo Código Penal (Art. 27), os menores de 18 anos são:", o: ["Semi-imputáveis", "Penalmente inimputáveis, ficando sujeitos às normas estabelecidas na legislação especial (ECA)", "Julgados pelo Tribunal do Júri", "Punidos com detenção reduzida"], a: 1, e: "Art. 27 do CP e Art. 228 da CF/88." }
+  ,{ m: "Direito", q: "No Código Penal (Art. 155), subtrair, para si ou para outrem, coisa alheia móvel, SEM violência ou grave ameaça à pessoa, configura o crime de:", o: ["Roubo", "Furto", "Apropriação indébita", "Extorsão"], a: 1, e: "Art. 155 do CP: Furto (sem violência/grave ameaça)." }
+  ,{ m: "Direito", q: "No Código Penal (Art. 157), subtrair coisa móvel alheia, para si ou para outrem, mediante grave ameaça ou violência à pessoa, configura:", o: ["Furto qualificado", "Roubo", "Estelionato", "Receptação"], a: 1, e: "Art. 157 do CP: Roubo." }
+  ,{ m: "Direito", q: "Conforme o Código Penal (Art. 121), matar alguém é crime de homicídio. Se cometido contra agente das forças de segurança pública ou integrante da guarda municipal no exercício da função ou em decorrência dela, configura:", o: ["Homicídio simples", "Homicídio qualificado (funcional)", "Homicídio culposo", "Lesão corporal seguida de morte"], a: 1, e: "Art. 121, § 2º, VII do Código Penal (inclui integrantes do sistema prisional e da Força Nacional, e por interpretação/alterações legislativas de segurança pública)." },{ m: "Direito", q: "No Código Penal (Art. 317), solicitar ou receber, para si ou para outrem, direta ou indiretamente, ainda que fora da função ou antes de assumi-la, mas em razão dela, vantagem indevida, ou aceitar promessa de tal vantagem, é crime de:", o: ["Concussão", "Corrupção passiva", "Corrupção ativa", "Prevaricação"], a: 1, e: "Art. 317 do CP: verbos solicitar, receber ou aceitar promessa = Corrupção Passiva." }
+,{ m: "Direito", q: "No Código Penal (Art. 319), retardar ou deixar de praticar, indevidamente, ato de ofício, ou praticá-lo contra disposição expressa de lei, para satisfazer interesse ou sentimento pessoal, configura:", o: ["Peculato", "Prevaricação", "Concussão", "Advocacia administrativa"], a: 1, e: "Art. 319 do CP: Prevaricação." }
+,{ m: "Direito", q: "Segundo o Código Penal (Art. 329), opor-se à execução de ato legal, mediante violência ou ameaça a funcionário competente para executá-lo ou a quem lhe esteja prestando auxílio, configura crime de:", o: ["Desobediência", "Resistência", "Desacato", "Fuga de pessoa presa"], a: 1, e: "Art. 329 do CP: Resistência (exige violência ou ameaça)." }
+,{ m: "Direito", q: "No Código Penal (Art. 330), desobedecer a ordem legal de funcionário público (sem violência ou ameaça) configura crime de:", o: ["Resistência", "Desobediência", "Desacato", "Coação"], a: 1, e: "Art. 330 do CP: Desobediência." }
+,{ m: "Direito", q: "Conforme o Código Penal (Art. 331), desacatar funcionário público no exercício da função ou em razão dela é crime punido com:", o: ["Detenção de 6 meses a 2 anos, ou multa", "Reclusão de 5 a 10 anos", "Apenas advertência", "Prestação pecuniária"], a: 0, e: "Art. 331 do CP: Desacato." }
+,{ m: "Direito", q: "No Código Penal (Art. 180), adquirir, receber, transportar, conduzir ou ocultar, em proveito próprio ou alheio, coisa que sabe ser produto de crime, configura:", o: ["Estelionato", "Receptação", "Apropriação indébita", "Favorecimento real"], a: 1, e: "Art. 180 do CP: Receptação." }
+,{ m: "Direito", q: "Pelo Código Penal (Art. 163), destruir, inutilizar ou deteriorar coisa alheia configura crime de dano. Se cometido contra o patrimônio da União, de Estado, do Distrito Federal, de Município ou de autarquia, configura:", o: ["Dano simples", "Dano qualificado", "Peculato-furto", "Apropriação"], a: 1, e: "Art. 163, parágrafo único, III do CP: Dano qualificado." }
+,{ m: "Direito", q: "No Código Penal (Art. 147), ameaçar alguém, por palavra, escrito ou gesto, ou qualquer outro meio simbólico, de causar-lhe mal injusto e grave, configura crime de ameaça, que somente se procede mediante:", o: ["Ação penal pública incondicionada", "Representação (ação penal pública condicionada à representação)", "Queixa-crime exclusiva", "Inquérito militar"], a: 1, e: "Art. 147, parágrafo único do CP: somente se procede mediante representação." }
+,{ m: "Direito", q: "Segundo o Código Penal (Art. 135), deixar de prestar assistência, quando possível fazê-lo sem risco pessoal, à criança abandonada ou extraviada, ou à pessoa inválida ou ferida, ao desamparo ou em grave e iminente perigo, configura:", o: ["Abandono de incapaz", "Omissão de socorro", "Maus-tratos", "Homicídio culposo"], a: 1, e: "Art. 135 do CP: Omissão de socorro." }
+,{ m: "Direito", q: "No Código Penal (Art. 333), oferecer ou prometer vantagem indevida a funcionário público, para determiná-lo a praticar, omitir ou retardar ato de ofício, é crime praticado por particular chamado:", o: ["Corrupção passiva", "Corrupção ativa", "Concussão", "Tráfico de influência"], a: 1, e: "Art. 333 do CP: Corrupção ativa." }
+,{ m: "Direito", q: "Conforme o Código Penal (Art. 299), omitir, em documento público ou particular, declaração que dele devia constar, ou nele inserir ou fazer inserir declaração falsa ou diversa da que devia ser escrita, com o fim de prejudicar direito, criar obrigação ou alterar a verdade sobre fato juridicamente relevante, é:", o: ["Falsificação de documento público", "Falsidade ideológica", "Uso de documento falso", "Estelionato"], a: 1, e: "Art. 299 do CP: Falsidade ideológica (alteração do conteúdo intelectual do documento)." }
+,{ m: "Direito", q: "Segundo a CF/88, a proibição de acumular cargos públicos remunera-se com exceções. É permitida a acumulação remunerada, quando houver compatibilidade de horários, de:", o: ["Dois cargos quaisquer de nível médio", "Dois cargos de professor; um cargo de professor com outro técnico ou científico; ou dois cargos ou empregos privativos de profissionais de saúde", "Três cargos administrativos municipais", "Um cargo de guarda municipal e um de policial militar"], a: 1, e: "Art. 37, XVI da CF/88." }
+,{ m: "Direito", q: "No Direito Constitucional, o remédio constitucional adequado para proteger direito líquido e certo, não amparado por habeas corpus ou habeas data, quando o responsável pela ilegalidade ou abuso de poder for autoridade pública, é o:", o: ["Mandado de Segurança", "Mandado de Injunção", "Ação Popular", "Habeas Corpus"], a: 0, e: "Art. 5º, LXIX da CF/88: Mandado de Segurança." }
+,{ m: "Direito", q: "Segundo a CF/88 (Art. 37, § 4º), os atos de improbidade administrativa importarão a suspensão dos direitos políticos, a perda da função pública, a indisponibilidade dos bens e o ressarcimento ao erário, sem prejuízo da:", o: ["Pena de morte", "Ação penal cabível", "Cassação de nacionalidade", "Prisão perpétua"], a: 1, e: "Art. 37, § 4º da CF/88." }
+,{ m: "Direito", q: "No Código Penal (Art. 18), diz-se o crime culposo quando o agente deu causa ao resultado por:", o: ["Vontade livre e consciente de produzir o resultado", "Imprudência, negligência ou imperícia", "Assumir o risco de produzi-lo (dolo eventual)", "Coação irresistível"], a: 1, e: "Art. 18, II do Código Penal." }, ,{ m: "Direito", q: "Segundo o art. 1º da Constituição Federal, a República Federativa do Brasil, formada pela união indissolúvel dos Estados e Municípios e do Distrito Federal, constitui-se em Estado Democrático de Direito e tem como fundamentos, EXCETO:", o: ["A soberania e a cidadania", "A dignidade da pessoa humana", "Os valores sociais do trabalho e da livre iniciativa e o pluralismo político", "A independência nacional e a solução pacífica dos conflitos (princípios das relações internacionais)"], a: 3, e: "Art. 1º: SO-CI-DI-VA-PLU. Independência nacional e solução pacífica estão no art. 4º." }
+  ,{ m: "Direito", q: "Conforme o art. 2º da Constituição Federal, são Poderes da União, independentes e harmônicos entre si:", o: ["O Legislativo, o Executivo e o Judiciário", "O Executivo, o Ministério Público e o Judiciário", "O Legislativo, o Tribunal de Contas e o Executivo", "A União, os Estados e os Municípios"], a: 0, e: "Art. 2º da CF/88." }
+  ,{ m: "Direito", q: "Segundo o art. 3º da CF/88, constituem objetivos fundamentais da República Federativa do Brasil, EXCETO:", o: ["Construir uma sociedade livre, justa e solidária", "Garantir o desenvolvimento nacional", "Erradicar a pobreza e a marginalização e reduzir as desigualdades sociais e regionais", "Conceder asilo político"], a: 3, e: "Os objetivos começam com verbos no infinitivo (Construir, Garantir, Erradicar, Promover). Conceder asilo político está no art. 4º." }
+  ,{ m: "Direito", q: "De acordo com o art. 5º, IV da CF/88, é livre a manifestação do pensamento, sendo vedado o:", o: ["Debate político", "Anonimato", "Direito de resposta", "Sigilo da fonte"], a: 1, e: "Art. 5º, IV da CF/88: vedado o anonimato." }
+  ,{ m: "Direito", q: "Conforme o art. 5º, XVI da CF/88, todos podem reunir-se pacificamente, sem armas, em locais abertos ao público, independentemente de autorização, desde que não frustrem outra reunião anteriormente convocada para o mesmo local, sendo apenas exigido:", o: ["Pagamento de taxa municipal", "Prévio aviso à autoridade competente", "Licença judicial", "Autorização da Polícia Militar"], a: 1, e: "Art. 5º, XVI da CF/88: apenas prévio aviso à autoridade competente." }
+  ,{ m: "Direito", q: "Segundo o art. 5º, XLIII da CF/88, a lei considerará crimes inafiançáveis e insuscetíveis de graça ou anistia a prática da tortura, o tráfico ilícito de entorpecentes e drogas afins, o terrorismo e os definidos como:", o: ["Crimes culposos", "Crimes hediondos", "Contravenções penais", "Crimes contra a honra"], a: 1, e: "Art. 5º, XLIII da CF/88 (3Ts + Hediondos)." }
+  ,{ m: "Direito", q: "De acordo com o art. 5º, XLIV da CF/88, constitui crime inafiançável e imprescritível a ação de grupos armados, civis ou militares, contra:", o: ["O patrimônio privado", "A ordem constitucional e o Estado Democrático", "A administração tributária", "O meio ambiente"], a: 1, e: "Art. 5º, XLIV da CF/88 (Racismo e Ação de Grupos Armados são inafiançáveis e imprescritíveis)." }
+  ,{ m: "Direito", q: "Conforme o art. 5º, LVII da CF/88, ninguém será considerado culpado até:", o: ["O recebimento da denúncia", "O trânsito em julgado de sentença penal condenatória", "A prisão em flagrante", "A sentença de primeira instância"], a: 1, e: "Art. 5º, LVII da CF/88 (Princípio da presunção de inocência / não culpabilidade)." }
+  ,{ m: "Direito", q: "Segundo o art. 5º, LXIII da CF/88, o preso será informado de seus direitos, entre os quais o de permanecer calado, sendo-lhe assegurada a assistência da:", o: ["Família e de advogado", "Imprensa", "Guarda Municipal apenas", "Defensoria Pública apenas se for estrangeiro"], a: 0, e: "Art. 5º, LXIII da CF/88." }
+  ,{ m: "Direito", q: "De acordo com o art. 12, § 3º da CF/88, são privativos de brasileiro nato os seguintes cargos, EXCETO:", o: ["Presidente e Vice-Presidente da República", "Presidente da Câmara dos Deputados e Presidente do Senado Federal", "Ministro do Supremo Tribunal Federal e Oficial das Forças Armadas", "Prefeito Municipal e Vereador"], a: 3, e: "Art. 12, § 3º da CF/88 (MP3.COM). Prefeito e Vereador podem ser brasileiros naturalizados." }
+  ,{ m: "Direito", q: "Conforme o art. 14, § 1º da CF/88, o alistamento eleitoral e o voto são facultativos para:", o: ["Os maiores de 18 anos alfabetizados", "Os analfabetos, os maiores de setenta anos e os maiores de dezesseis e menores de dezoito anos", "Os servidores públicos civis", "Os guardas municipais"], a: 1, e: "Art. 14, § 1º, II da CF/88." }
+  ,{ m: "Direito", q: "Segundo o art. 18 da CF/88, a organização político-administrativa da República Federativa do Brasil compreende a União, os Estados, o Distrito Federal e os Municípios, todos:", o: ["Soberanos", "Autônomos, nos termos desta Constituição", "Subordinados hierarquicamente à União", "Dependentes de autorização estadual"], a: 1, e: "Art. 18 da CF/88: Soberana é apenas a República Federativa do Brasil; os entes federativos são autônomos." }
+  ,{ m: "Direito", q: "De acordo com o art. 37, I da CF/88, os cargos, empregos e funções públicas são acessíveis aos brasileiros que preencham os requisitos estabelecidos em lei, assim como aos:", o: ["Apátridas exclusivamente", "Estrangeiros, na forma da lei", "Turistas com visto temporário", "Cidadãos do Mercosul sem lei específica"], a: 1, e: "Art. 37, I da CF/88." }
+  ,{ m: "Direito", q: "Conforme o art. 37, V da CF/88, as funções de confiança, exercidas exclusivamente por servidores ocupantes de cargo efetivo, e os cargos em comissão destinam-se apenas às atribuições de:", o: ["Execução operacional simples", "Direção, chefia e assessoramento", "Policiamento ostensivo", "Fiscalização tributária"], a: 1, e: "Art. 37, V da CF/88." }
+  ,{ m: "Direito", q: "Segundo o art. 41 da CF/88, são estáveis após quantos anos de efetivo exercício os servidores nomeados para cargo de provimento efetivo em virtude de concurso público?", o: ["2 anos", "3 anos", "4 anos", "5 anos"], a: 1, e: "Art. 41 da CF/88: 3 anos de efetivo exercício + avaliação especial de desempenho." }
+  ,{ m: "Direito", q: "No Direito Administrativo, o princípio que impede o administrador público de promover pessoalmente seu nome, símbolo ou imagem em obras, programas ou campanhas dos órgãos públicos é o princípio da:", o: ["Eficiência", "Impessoalidade", "Economicidade", "Celeridade"], a: 1, e: "Art. 37, § 1º da CF/88 (decorrência do princípio da impessoalidade)." }
+  ,{ m: "Direito", q: "No Direito Administrativo, o poder que confere ao administrador margem de liberdade para valorar critérios de conveniência e oportunidade na prática de determinados atos chama-se:", o: ["Poder Vinculado", "Poder Discricionário", "Poder Hierárquico", "Poder Constituinte"], a: 1, e: "Poder Discricionário = conveniência e oportunidade dentro dos limites da lei." }
+  ,{ m: "Direito", q: "Quando um agente público pratica um ato visando fim diverso daquele previsto, explícita ou implicitamente, na regra de competência (por exemplo, remover um servidor apenas por vingança pessoal), ocorre vício no elemento finalidade denominado:", o: ["Excesso de poder", "Desvio de poder (ou desvio de finalidade)", "Incompetência absoluta", "Falta de publicidade"], a: 1, e: "Abuso de poder divide-se em excesso de poder (vício na competência) e desvio de poder/finalidade (vício na finalidade)." }
+  ,{ m: "Direito", q: "No Direito Administrativo, o ato administrativo unilateral e discricionário pelo qual a Administração faculta ao particular o desempenho de atividade material ou a prática de ato que, sem esse consentimento, seriam legalmente proibidos (como o porte de arma ou autorização de uso de bem público), chama-se:", o: ["Licença (ato vinculado)", "Autorização (ato discricionário e precário)", "Concessão contratual", "Decreto legislativo"], a: 1, e: "Autorização é ato discricionário e precário; Licença é ato vinculado e definitivo (ex: licença para dirigir/construir)." }
+  ,{ m: "Direito", q: "Segundo a Lei de Improbidade Administrativa (Lei 8.429/1992, atualizada pela Lei 14.230/2021), para a configuração dos atos de improbidade administrativa exige-se:", o: ["Mera culpa leve ou erro administrativo", "Dolo (vontade livre e consciente de alcançar o resultado ilícito)", "Responsabilidade objetiva do servidor", "Apenas prejuízo financeiro sem intenção"], a: 1, e: "Art. 1º, §§ 1º e 2º da Lei 8.429/1992: exige dolo específico." }
+  ,{ m: "Direito", q: "No Código Penal (Art. 1º), não há crime sem lei anterior que o defina, nem pena sem prévia cominação legal. Trata-se do princípio da:", o: ["Insignificância", "Anterioridade e Reserva Legal (Legalidade)", "Proporcionalidade", "Humanidade"], a: 1, e: "Art. 1º do CP e Art. 5º, XXXIX da CF/88." }
+  ,{ m: "Direito", q: "Segundo o art. 4º do Código Penal, considera-se praticado o crime no momento da ação ou omissão, ainda que outro seja o momento do resultado. Adotou-se quanto ao tempo do crime a teoria da:", o: ["Ubiquidade", "Atividade", "Resultado", "Territorialidade"], a: 1, e: "LUTA: Lugar = Ubiquidade (Art. 6º); Tempo = Atividade (Art. 4º)." }
+  ,{ m: "Direito", q: "De acordo com o art. 6º do Código Penal, considera-se praticado o crime no lugar em que ocorreu a ação ou omissão, no todo ou em parte, bem como onde se produziu ou deveria produzir-se o resultado. Adotou-se quanto ao lugar do crime a teoria da:", o: ["Atividade", "Ubiquidade (ou mista)", "Resultado exclusivo", "Extraterritorialidade"], a: 1, e: "Art. 6º do CP: Teoria da Ubiquidade." }
+  ,{ m: "Direito", q: "Conforme o art. 15 do Código Penal, o agente que, voluntariamente, desiste de prosseguir na execução ou impede que o resultado se produza só responde pelos:", o: ["Atos já praticados (desistência voluntária e arrependimento eficaz)", "Crime consumado", "Crime tentado com pena aumentada", "Nenhum ato, ficando isento de qualquer responsabilidade"], a: 0, e: "Art. 15 do CP: responde apenas pelos atos já praticados." },{ m: "Direito", q: "Segundo o art. 16 do Código Penal, nos crimes cometidos sem violência ou grave ameaça à pessoa, reparado o dano ou restituída a coisa, até o recebimento da denúncia ou da queixa, por ato voluntário do agente, a pena será reduzida de:", o: ["Um a dois terços (arrependimento posterior)", "Metade", "Um sexto", "Fica extinta a punibilidade"], a: 0, e: "Art. 16 do CP: Arrependimento posterior (redução de 1 a 2/3)." }
+,{ m: "Direito", q: "De acordo com o art. 28 do Código Penal, NÃO excluem a imputabilidade penal:", o: ["A doença mental", "A emoção ou a paixão e a embriaguez, voluntária ou culposa, pelo álcool ou substância de efeitos análogos", "O desenvolvimento mental incompleto", "A menoridade de 18 anos"], a: 1, e: "Art. 28, I e II do Código Penal." }
+,{ m: "Direito", q: "No Código Penal (Art. 129), ofender a integridade corporal ou a saúde de outrem configura crime de:", o: ["Vias de fato", "Lesão corporal", "Periclitação da vida", "Constrangimento ilegal"], a: 1, e: "Art. 129 do CP: Lesão corporal." }
+,{ m: "Direito", q: "Segundo o art. 138 do Código Penal, imputar a alguém falsamente fato definido como crime configura o crime contra a honra denominado:", o: ["Difamação", "Calúnia", "Injúria", "Denunciação caluniosa"], a: 1, e: "Calúnia = imputar falsamente FATO CRIMINOSO. Difamação = fato ofensivo à reputação. Injúria = ofensa à dignidade/decoro (xingamento)." }
+,{ m: "Direito", q: "Conforme o art. 140 do Código Penal, injuriar alguém, ofendendo-lhe a dignidade ou o decoro, se a injúria consiste na utilização de elementos referentes a religião ou à condição de pessoa idosa ou com deficiência, configura:", o: ["Calúnia simples", "Injúria qualificada", "Difamação", "Fato atípico"], a: 1, e: "Art. 140, § 3º do CP (lembrando que injúria racial foi equiparada ao crime de racismo pela Lei 14.532/2023)." }
+,{ m: "Direito", q: "No Código Penal (Art. 146), constranger alguém, mediante violência ou grave ameaça, ou depois de lhe haver reduzido, por qualquer outro meio, a capacidade de resistência, a não fazer o que a lei permite, ou a fazer o que ela não manda, é crime de:", o: ["Ameaça", "Constrangimento ilegal", "Sequestro", "Extorsão"], a: 1, e: "Art. 146 do CP: Constrangimento ilegal." }
+,{ m: "Direito", q: "Segundo o art. 150 do Código Penal, entrar ou permanecer, clandestina ou astuciosamente, ou contra a vontade expressa ou tácita de quem de direito, em casa alheia ou em suas dependências configura:", o: ["Esbulho possessório", "Violação de domicílio", "Dano qualificado", "Furto qualificado"], a: 1, e: "Art. 150 do CP: Violação de domicílio." }
+,{ m: "Direito", q: "No Código Penal (Art. 158), constranger alguém, mediante violência ou grave ameaça, e com o intuito de obter para si ou para outrem indevida vantagem econômica, a fazer, tolerar que se faça ou deixar de fazer alguma coisa configura:", o: ["Roubo", "Extorsão", "Estelionato", "Apropriação indébita"], a: 1, e: "Art. 158 do CP: Extorsão (depende do comportamento da vítima)." }
+,{ m: "Direito", q: "Conforme o art. 171 do Código Penal, obter, para si ou para outrem, vantagem ilícita, em prejuízo alheio, induzindo ou mantendo alguém em erro, mediante artifício, ardil, ou qualquer outro meio fraudulento, configura:", o: ["Furto mediante fraude", "Estelionato", "Apropriação indébita", "Receptação"], a: 1, e: "Art. 171 do CP: Estelionato." }
+,{ m: "Direito", q: "No Código Penal (Art. 168), apropriar-se de coisa alheia móvel, de que tem a posse ou a detenção (sem ser funcionário público em razão do cargo), configura:", o: ["Peculato", "Apropriação indébita", "Furto simples", "Extorsão"], a: 1, e: "Art. 168 do CP: Apropriação indébita." }
+,{ m: "Direito", q: "Segundo o art. 320 do Código Penal, deixar o funcionário, por indulgência, de responsabilizar subordinado que cometeu infração no exercício do cargo ou, quando lhe falte competência, não levar o fato ao conhecimento da autoridade competente configura:", o: ["Prevaricação", "Condescendência criminosa", "Advocacia administrativa", "Abandono de função"], a: 1, e: "Art. 320 do CP: Condescendência criminosa (por indulgência/pena)." }
+,{ m: "Direito", q: "No Código Penal (Art. 325), revelar fato de que tem ciência em razão do cargo e que deva permanecer em segredo, ou facilitar-lhe a revelação, é crime de:", o: ["Peculato", "Violação de sigilo funcional", "Prevaricação", "Corrupção passiva"], a: 1, e: "Art. 325 do CP: Violação de sigilo funcional." }
+,{ m: "Direito", q: "Conforme o art. 339 do Código Penal, dar causa à instauração de inquérito policial, de procedimento investigatório criminal, de processo judicial, de processo administrativo disciplinar, de inquérito civil ou de ação de improbidade administrativa contra alguém, imputando-lhe crime, infração ético-disciplinar ou ato ímprobo de que o sabe inocente, configura:", o: ["Comunicação falsa de crime", "Denunciação caluniosa", "Autoacusação falsa", "Falso testemunho"], a: 1, e: "Art. 339 do CP: Denunciação caluniosa." }
+,{ m: "Direito", q: "No Código Penal (Art. 340), provocar a ação de autoridade, comunicando-lhe a ocorrência de crime ou de contravenção que sabe não se ter verificado (sem acusar pessoa determinada) configura:", o: ["Denunciação caluniosa", "Comunicação falsa de crime ou de contravenção", "Calúnia", "Falso testemunho"], a: 1, e: "Art. 340 do CP: Comunicação falsa de crime ou contravenção." }
+,{ m: "Direito", q: "Segundo o art. 301 do Código de Processo Penal, qualquer do povo poderá e as autoridades policiais e seus agentes deverão prender quem quer que seja encontrado em:", o: ["Suspeita fundada", "Flagrante delito", "Investigação preliminar", "Comarca vizinha"], a: 1, e: "Art. 301 do CPP (base legal para a prisão em flagrante efetuada por guardas municipais)." }
+,{ m: "Direito", q: "De acordo com o art. 302 do Código de Processo Penal, considera-se em flagrante delito quem, EXCETO:", o: ["Está cometendo a infração penal ou acaba de cometê-la", "É perseguido, logo após, pela autoridade, pelo ofendido ou por qualquer pessoa, em situação que faça presumir ser autor da infração", "É encontrado, logo depois, com instrumentos, armas, objetos ou papéis que façam presumir ser ele autor da infração", "Apresenta-se espontaneamente à delegacia três dias após o fato sem estar sendo perseguido"], a: 3, e: "Art. 302 do CPP: flagrante próprio, impróprio (perseguição) e presumido (encontrado logo depois)." },
+  { m: "Viana", q: "Qual povo europeu iniciou a colonização de Viana/ES em 1813?", o: ["Italianos", "Açorianos (portugueses)", "Alemães", "Holandeses"], a: 1, e: "Imigrantes das Ilhas dos Açores (Portugal) em 1813." },
+  { m: "Viana", q: "Qual município NÃO faz limite territorial com Viana/ES?", o: ["Cariacica", "Vila Velha", "Domingos Martins", "Serra"], a: 3, e: "Viana limita-se com Cariacica, Vila Velha, Guarapari e Domingos Martins." },
+  { m: "Viana", q: "Em qual ano Viana/ES conquistou sua emancipação política?", o: ["1813", "1862", "1891", "1920"], a: 1, e: "Emancipada em 23 de julho de 1862." },
+  { m: "Viana", q: "Qual importante entroncamento rodoviário federal atravessa Viana/ES?", o: ["BR-116 e BR-040", "BR-101 e BR-262", "BR-381 e BR-116", "BR-040 e BR-262"], a: 1, e: "Viana fica no entroncamento da BR-101 com a BR-262." },
+  { m: "Básicas", q: "Assinale a opção com crase CORRETA:", o: ["Dirigiu-se à viatura.", "Entregou à todos.", "Começou à trabalhar.", "Aconteceu à partir das 20h."], a: 0, e: "Quem se dirige, dirige-se 'a' + artigo 'a' (viatura)." },
+  { m: "Básicas", q: "Uma viatura percorre 180 km em 3 horas. Nessa velocidade média, percorrerá em 5 horas:", o: ["240 km", "270 km", "300 km", "320 km"], a: 2, e: "180 / 3 = 60 km/h. 60 x 5 = 300 km." },
+  { m: "Básicas", q: "No Word em português, qual atalho salva o documento?", o: ["Ctrl + S", "Ctrl + B", "Ctrl + P", "Ctrl + Z"], a: 1, e: "Ctrl + B salva no Word em português." },
+  { m: "Básicas", q: "Assinale a concordância verbal CORRETA:", o: ["Fazem dois anos que estudo.", "Houveram muitas ocorrências.", "Existem várias viaturas prontas.", "Aluga-se salas no centro."], a: 2, e: "O verbo 'existir' concorda com o sujeito plural ('várias viaturas')." },
+  { m: "Viana", q: "O nome do município de Viana/ES foi dado em homenagem a:", o: ["Paulo Fernandes Viana, Intendente-Geral de Polícia da Corte de D. João VI", "Um navegador espanhol do século XVI", "Um governador republicano do Espírito Santo", "Um cacique indígena da região"], a: 0, e: "Homenagem a Paulo Fernandes Viana, responsável por trazer os colonos açorianos." }
+  ,{ m: "Viana", q: "Qual destes bairros/localidades históricos faz parte do município de Viana/ES?", o: ["Viana Sede, Marcílio de Noronha, Universal, Areinha e Jucu", "Praia da Costa, Itapuã e Glória", "Jardim Camburi, Goiabeiras e Bento Ferreira", "Laranjeiras, Jacaraípe e Carapina"], a: 0, e: "Marcílio de Noronha, Universal, Areinha, Viana Sede e Jucu são localidades de Viana." }
+  ,{ m: "Viana", q: "Qual importante rio corta o município de Viana/ES, sendo fundamental para o abastecimento da Grande Vitória?", o: ["Rio Doce", "Rio Jucu", "Rio Itapemirim", "Rio São Mateus"], a: 1, e: "O Rio Jucu (e seu braço Sul/Norte) banha o território de Viana." }
+  ,{ m: "Viana", q: "Em relação à localização geográfica no Espírito Santo, Viana integra oficialmente a:", o: ["Microrregião Norte", "Região Metropolitana da Grande Vitória (RMGV)", "Região do Caparaó", "Microrregião Litoral Sul"], a: 1, e: "Viana é um dos sete municípios da Região Metropolitana da Grande Vitória." }
+  ,{ m: "Viana", q: "Qual monumento histórico-religioso de Viana/ES, construído no século XIX pelos açorianos, é um dos principais patrimônios culturais do município?", o: ["Convento da Penha", "Igreja Matriz Nossa Senhora da Conceição", "Catedral Metropolitana de Vitória", "Igreja dos Reis Magos"], a: 1, e: "A Igreja Matriz Nossa Senhora da Conceição, inaugurada em 1817 em Viana Sede." }
+  ,{ m: "Viana", q: "Na economia de Viana/ES, além da agricultura familiar (como banana, café e hortifrúti), destaca-se fortemente o setor de:", o: ["Extração de petróleo em alto-mar", "Logística, transportes e centros de distribuição (favorecidos pela BR-101 e BR-262)", "Turismo de praias oceânicas", "Mineração de carvão"], a: 1, e: "Viana é conhecida como polo logístico do ES devido ao entroncamento das BRs 101 e 262 e ferrovias." }
+  ,{ m: "Viana", q: "Qual linha férrea importante atravessa o território de Viana, ligando o Espírito Santo ao Rio de Janeiro e Minas Gerais?", o: ["Estrada de Ferro Vitória a Minas (EFVM) apenas", "Ferrovia Centro-Atlântica (antiga Estrada de Ferro Leopoldina)", "Ferrovia Norte-Sul", "Transnordestina"], a: 1, e: "A antiga Estrada de Ferro Leopoldina (atual Ferrovia Centro-Atlântica) passa pela histórica Estação Ferroviária de Viana." }
+  ,{ m: "Viana", q: "Qual reserva ambiental ou parque natural está localizado na região serrana/rural de Viana/ES?", o: ["Parque Estadual da Pedra Azul", "Reserva Biológica de Duas Bocas / Área de Proteção Ambiental (APA) do Mestre Álvaro", "Parque Natural Municipal Rota das Garças e região de Formate/Jucu", "Parque Nacional do Caparaó"], a: 2, e: "O Parque Natural Municipal Rota das Garças e as áreas de preservação do Vale do Jucu ficam em Viana." }
+  ,{ m: "Viana", q: "Viana NÃO possui litoral (saída para o mar), fazendo divisa a leste/sudeste com o município litorâneo de:", o: ["Guarapari e Vila Velha", "Anchieta e Piúma", "Fundão e Aracruz", "Linhares e São Mateus"], a: 0, e: "Viana é um município sem litoral, fazendo limite a leste/sudeste com Vila Velha e Guarapari." }
+  ,{ m: "Viana", q: "A data comemorativa do aniversário de emancipação política de Viana/ES é celebrada anualmente em:", o: ["23 de julho", "8 de setembro", "25 de dezembro", "15 de novembro"], a: 0, e: "23 de julho (data da emancipação em 1862)." },{ m: "Viana", q: "Quantos municípios compõem atualmente a Região Metropolitana da Grande Vitória (RMGV), da qual Viana faz parte?", o: ["5 municípios", "7 municípios (Vitória, Vila Velha, Serra, Cariacica, Viana, Guarapari e Fundão)", "9 municípios", "10 municípios"], a: 1, e: "A RMGV é formada por 7 municípios: Vitória, Vila Velha, Serra, Cariacica, Viana, Guarapari e Fundão." }
+  ,{ m: "Viana", q: "Qual é o gentílico (quem nasce ou mora) oficial do município de Viana/ES?", o: ["Vianense", "Vianopolitano", "Vianino", "Vianês"], a: 0, e: "Quem nasce em Viana/ES é vianense." }
+  ,{ m: "Viana", q: "Segundo o Censo Demográfico do IBGE (2022), a população do município de Viana/ES situa-se na faixa de aproximadamente:", o: ["25 mil habitantes", "73 mil habitantes", "180 mil habitantes", "350 mil habitantes"], a: 1, e: "Segundo o Censo IBGE 2022, Viana possui cerca de 73.423 habitantes." }
+  ,{ m: "Viana", q: "A chegada das primeiras famílias açorianas ao território que deu origem a Viana/ES ocorreu no ano de 1813, durante o período histórico brasileiro conhecido como:", o: ["Brasil República Velha", "Período Joanino (vinda da Família Real Portuguesa ao Brasil)", "Segundo Reinado de D. Pedro II", "Estado Novo"], a: 1, e: "Em 1813, D. João VI governava o Brasil (Período Joanino)." }
+  ,{ m: "Viana", q: "Qual desses pontos turísticos e históricos de Viana/ES é uma construção do século XIX tombada pelo patrimônio histórico, localizada próxima à linha férrea em Viana Sede?", o: ["Estação Ferroviária de Viana", "Palácio Anchieta", "Farol de Santa Luzia", "Mosteiro Zen Morro da Vargem"], a: 0, e: "A Estação Ferroviária de Viana (inaugurada em 1895 na antiga Estrada de Ferro Leopoldina) é patrimônio histórico do município." }
+  ,{ m: "Viana", q: "Qual importante evento cultural e histórico de Viana/ES celebra anualmente as tradições dos imigrantes açorianos com danças típicas, culinária e música?", o: ["Festa do Divino Espírito Santo e Festa da Colonização Açoriana", "Oktoberfest de Viana", "Festa da Polenta", "Festival de Inverno de Itaúnas"], a: 0, e: "A Festa do Divino Espírito Santo e as celebrações da cultura açoriana são marcos culturais de Viana." }
+  ,{ m: "Viana", q: "Geograficamente, o relevo do município de Viana/ES caracteriza-se pela transição entre:", o: ["O litoral arenoso e a planície costeira", "As baixadas/planícies próximas à Grande Vitória e as regiões montanhosas/serranas em direção a Domingos Martins", "O cerrado plano e o pantanal", "A caatinga e o planalto central"], a: 1, e: "Viana faz a transição geográfica entre a baixada metropolitana e a região serrana capixaba." }
+  ,{ m: "Viana", q: "Na estrutura administrativa e de segurança pública municipal de Viana/ES, a Guarda Civil Municipal atua integrada à Secretaria Municipal de:", o: ["Defesa Social (ou Segurança Pública e Defesa Social)", "Turismo e Esportes", "Agricultura e Pesca", "Fazenda e Tributação"], a: 0, e: "A GCM de Viana integra a Secretaria Municipal de Defesa Social." }
+  ,{ m: "Básicas", q: "Assinale a alternativa em que a palavra apresenta dígrafo consonantal:", o: ["Pneu", "Chave", "Tigre", "Plano"], a: 1, e: "Em 'Chave', as letras 'ch' representam um único som (dígrafo consonantal)." }
+  ,{ m: "Básicas", q: "Em qual alternativa o vocábulo 'que' exerce a função morfológica de pronome relativo?", o: ["Espero que todos compareçam ao turno.", "A viatura que patrulhava o centro foi revisada.", "Correu tanto que ficou exausto.", "Que bela atitude teve o agente!"], a: 1, e: "Pode ser substituído por 'a qual' ('A viatura a qual patrulhava o centro'), retomando o substantivo 'viatura'." }
+  ,{ m: "Básicas", q: "Assinale a alternativa em que o uso da vírgula está INCORRETO:", o: ["Ontem à noite, a equipe realizou três abordagens.", "Viana, município da Grande Vitória, cresce no setor logístico.", "Os guardas municipais, fiscalizaram toda a praça.", "Tragam os rádios, as lanternas, os coletes e os blocos."], a: 2, e: "Não se separa por vírgula o sujeito ('Os guardas municipais') do seu verbo ('fiscalizaram')." }
+  ,{ m: "Básicas", q: "Indique a opção em que a palavra está acentuada por ser oxítona terminada em ditongo aberto:", o: ["Herói", "Saúde", "Lâmpada", "Caráter"], a: 0, e: "He-rói: oxítona terminada no ditongo aberto 'ói'." }
+  ,{ m: "Básicas", q: "Na frase 'Bateram à porta da base durante a madrugada', o sujeito da oração é:", o: ["Simples", "Oculto (elíptico)", "Indeterminado", "Inexistente"], a: 2, e: "Verbo na 3ª pessoa do plural ('Bateram') sem referente anterior explícito = sujeito indeterminado." }
+  ,{ m: "Básicas", q: "Assinale a alternativa em que a concordância nominal está CORRETA:", o: ["É proibido entrada de pessoas não autorizadas.", "É proibida a entrada de pessoas não autorizadas.", "As viaturas estão meio danificadas.", "Segue anexo as cópias dos boletins."], a: 1, e: "Com o artigo 'a' ('a entrada'), o adjetivo concorda no feminino ('É proibida a entrada')." }
+  ,{ m: "Básicas", q: "Em 'O comandante aludiu ______ normas do estatuto', preenche corretamente a lacuna:", o: ["a", "à", "às", "as"], a: 2, e: "Quem alude, alude 'a' + artigo feminino plural 'as' (normas) = 'às'." }
+  ,{ m: "Básicas", q: "Assinale a opção em que o verbo 'haver' está empregado INCORRETAMENTE segundo a norma culta:", o: ["Havia muitos candidatos no local da prova.", "Deve haver soluções para o trânsito.", "Houveram vários acidentes na rodovia ontem.", "Há dois meses não chove na região."], a: 2, e: "No sentido de existir/ocorrer, o verbo 'haver' é impessoal e fica sempre no singular ('Houve vários acidentes')." }
+  ,{ m: "Básicas", q: "Qual figura de linguagem ocorre na expressão 'O vento beijava as árvores da praça'?", o: ["Metáfora", "Personificação (ou prosopopeia)", "Hipérbole", "Eufemismo"], a: 1, e: "Atribuir ações humanas ('beijar') a seres inanimados ('vento') é personificação/prosopopeia." }
+  ,{ m: "Básicas", q: "Na frase 'Embora estivesse chovendo, o patrulhamento não parou', a oração destacada expressa:", o: ["Causa", "Concessão", "Condição", "Finalidade"], a: 1, e: "'Embora' é conjunção subordinativa concessiva." }
+  ,{ m: "Básicas", q: "Assinale a alternativa em que o substantivo é sobrecomum (tem um só gênero gramatical para ambos os sexos):", o: ["O estudante / A estudante", "A testemunha", "O policial / A policial", "O colega / A colega"], a: 1, e: "'A testemunha' (assim como 'a vítima' e 'a criança') é substantivo sobrecomum." }
+  ,{ m: "Básicas", q: "Em 'Vendeu-se uma casa', a partícula 'se' classifica-se como:", o: ["Índice de indeterminação do sujeito", "Partícula apassivadora (pronome apassivador)", "Conjunção integrante", "Parte integrante do verbo"], a: 1, e: "Verbo transitivo direto ('vender') + 'se' = voz passiva sintética ('Uma casa foi vendida')." }
+  ,{ m: "Básicas", q: "Qual é a forma correta do particípio do verbo 'entregar' na voz passiva: 'O documento foi ______ ao diretor'?", o: ["Entregado", "Entregue", "Entregando", "Entregara"], a: 1, e: "Com os auxiliares 'ser' ou 'estar', usa-se o particípio irregular ('foi entregue')." }
+  ,{ m: "Básicas", q: "Na palavra 'deslealdade', o processo de formação de palavras ocorreu por:", o: ["Derivação prefixal e sufixal", "Derivação parassintética", "Composição por justaposição", "Derivação regressiva"], a: 0, e: "Prefixo 'des-' + radical 'leal' + sufixo '-dade' (existem 'desleal' e 'lealdade' separadamente)." }
+  ,{ m: "Básicas", q: "Assinale a alternativa em que todas as palavras são paroxítonas:", o: ["Tórax, hífen, caráter", "Café, cipó, sofá", "Médico, lógico, rápido", "Anzol, papel, sutil"], a: 0, e: "Tó-rax, hí-fen, ca-rá-ter têm a penúltima sílaba tônica." }
+  ,{ m: "Básicas", q: "No Raciocínio Lógico, qual é a negação da proposição composta 'O guarda é atento E a viatura está limpa'?", o: ["O guarda não é atento E a viatura não está limpa", "O guarda não é atento OU a viatura não está limpa", "Se o guarda não é atento, então a viatura não está limpa", "O guarda é atento OU a viatura está limpa"], a: 1, e: "Lei de De Morgan: nega-se tudo e troca o 'E' pelo 'OU' (~P v ~Q)." }
+  ,{ m: "Básicas", q: "A proposição condicional 'Se chove, então a pista fica molhada' é logicamente equivalente a:", o: ["Se a pista fica molhada, então chove", "Se não chove, então a pista não fica molhada", "Se a pista não fica molhada, então não chove (contrapositiva)", "Chove e a pista não fica molhada"], a: 2, e: "Equivalência contrapositiva de P -> Q é ~Q -> ~P (nega e inverte)." }
+  ,{ m: "Básicas", q: "Em uma equipe de 12 guardas, deseja-se escolher 2 para formar uma dupla de patrulhamento. De quantas maneiras distintas essa dupla pode ser formada?", o: ["24", "66", "132", "144"], a: 1, e: "Combinação simples C(12,2) = (12 × 11) / 2 = 66 duplas." }
+  ,{ m: "Básicas", q: "Qual é o 10º termo da Progressão Aritmética (PA): (3, 7, 11, 15, ...)?", o: ["35", "39", "43", "47"], a: 1, e: "a1 = 3, razão r = 4. a10 = 3 + (10 - 1) × 4 = 3 + 36 = 39." }
+  ,{ m: "Básicas", q: "Em um triângulo retângulo, os catetos medem 6 cm e 8 cm. Qual é a medida da hipotenusa?", o: ["10 cm", "12 cm", "14 cm", "48 cm"], a: 0, e: "Teorema de Pitágoras: h² = 6² + 8² = 36 + 64 = 100 => h = 10 cm." }
+  ,{ m: "Básicas", q: "Qual é o valor de 25% de 40% de 800?", o: ["40", "60", "80", "120"], a: 2, e: "40% de 800 = 320. 25% (um quarto) de 320 = 80." }
+  ,{ m: "Básicas", q: "Se 3 impressoras iguais imprimem 600 folhas em 2 horas, quantas folhas 5 dessas impressoras imprimirão em 3 horas?", o: ["1.000 folhas", "1.200 folhas", "1.500 folhas", "1.800 folhas"], a: 2, e: "1 impressora imprime 100 folhas/hora. 5 impressoras em 3h = 5 × 3 × 100 = 1.500 folhas." },
+  ,{ m: "Básicas", q: "Assinale a palavra grafada INCORRETAMENTE segundo a norma culta da Língua Portuguesa:", o: ["Exceção", "Privilégio", "Beneficente", "Advinhar"], a: 3, e: "O correto é 'adivinhar' (com 'i' após o 'd')." }
+  ,{ m: "Básicas", q: "Em 'Os guardas municipais mantiveram a ordem no evento', o verbo 'mantiveram' está conjugado no:", o: ["Pretérito perfeito do indicativo", "Pretérito imperfeito do indicativo", "Futuro do presente", "Presente do subjuntivo"], a: 0, e: "Eles mantiveram = pretérito perfeito do indicativo do verbo manter." }
+  ,{ m: "Básicas", q: "Assinale a alternativa em que todas as palavras são acentuadas pela mesma regra (proparoxítonas):", o: ["Público, trânsito, código", "Polícia, ocorrência, viatura", "Cidadão, órgão, também", "Saúde, país, saída"], a: 0, e: "Pú-bli-co, trân-si-to, có-di-go: todas têm a antepenúltima sílaba tônica (todas as proparoxítonas são acentuadas)." }
+  ,{ m: "Básicas", q: "Na frase 'Caso haja necessidade, solicitaremos reforço', a conjunção 'Caso' expressa ideia de:", o: ["Causa", "Condição", "Consequência", "Concessão"], a: 1, e: "'Caso' é conjunção subordinativa condicional." }
+  ,{ m: "Básicas", q: "Assinale a opção em que o pronome oblíquo está empregado CORRETAMENTE segundo a norma culta:", o: ["Me empreste o rádio comunicador.", "Não te disse para aguardar na base?", "Entregaram-me o relatório ontem.", "Ninguém viu-me na entrada."], a: 2, e: "Não se inicia frase com pronome oblíquo ('Me empreste') e palavras negativas ('Não', 'Ninguém') atraem o pronome para antes do verbo (próclise)." }
+  ,{ m: "Básicas", q: "Em 'O suspeito fugiu, mas foi capturado pela equipe', a conjunção 'mas' introduz uma oração coordenada:", o: ["Aditiva", "Adversativa", "Explicativa", "Conclusiva"], a: 1, e: "'Mas' expressa oposição/contraste (oração coordenada sindética adversativa)." }
+  ,{ m: "Básicas", q: "Assinale a alternativa em que o plural do substantivo composto está CORRETO:", o: ["Guarda-chuvas e guardas-municipais", "Guardas-chuvas e guarda-municipais", "Guarda-chuva e guarda-municipal", "Guardas-chuva e guardas-municipal"], a: 0, e: "Em 'guarda-chuva', 'guarda' é verbo (invariável) -> guarda-chuvas. Em 'guarda municipal', 'guarda' é substantivo e 'municipal' é adjetivo (ambos variam) -> guardas municipais." }
+  ,{ m: "Básicas", q: "Qual é a forma correta de escrever o porquê na pergunta: '______ a viatura não seguiu pela avenida principal?'", o: ["Porque", "Por que", "Porquê", "Por quê"], a: 1, e: "Início de frase interrogativa direta: 'Por que' (separado e sem acento)." }
+  ,{ m: "Básicas", q: "Na frase 'O prédio da prefeitura foi reformado pelos operários', a oração encontra-se na:", o: ["Voz ativa", "Voz passiva analítica", "Voz reflexiva", "Voz passiva sintética"], a: 1, e: "Sujeito paciente ('O prédio') + verbo auxiliar ('foi') + particípio ('reformado') + agente da passiva ('pelos operários')." }
+  ,{ m: "Básicas", q: "Assinale a alternativa com regência verbal CORRETA:", o: ["O guarda assistiu o desfile cívico na praça.", "O guarda assistiu ao desfile cívico na praça.", "Todos obedeceram o regulamento interno.", "Preferimos patrulhar do que ficar na base."], a: 1, e: "No sentido de ver/presenciar, o verbo 'assistir' é transitivo indireto e exige a preposição 'a' ('assistiu ao desfile')." }
+  ,{ m: "Básicas", q: "Um produto que custava R$ 200,00 sofreu um aumento de 15% e, em seguida, um desconto de 10% sobre o novo valor. Qual o preço final?", o: ["R$ 207,00", "R$ 210,00", "R$ 205,00", "R$ 215,00"], a: 0, e: "200 + 15% (30) = 230. Desconto de 10% de 230 (23) = 230 - 23 = R$ 207,00." }
+  ,{ m: "Básicas", q: "Qual é o valor de x na equação: 3x - 7 = 2x + 8?", o: ["1", "5", "15", "21"], a: 2, e: "3x - 2x = 8 + 7 => x = 15." },,{ m: "Básicas", q: "Na segurança da informação, a técnica de fraude em que criminosos enviam e-mails ou mensagens falsas se passando por instituições confiáveis (bancos, governo) para roubar senhas e dados chama-se:", o: ["Firewall", "Phishing", "Backup", "Overclocking"], a: 1, e: "Phishing ('pescaria' digital de dados através de páginas ou mensagens falsas)." }
+,{ m: "Básicas", q: "Qual dispositivo de hardware é considerado a memória volátil principal do computador, onde ficam os programas em execução e que perde seus dados quando o PC é desligado?", o: ["HD (Disco Rígido)", "SSD", "Memória RAM", "Memória ROM"], a: 2, e: "Memória RAM é memória volátil de acesso rápido." }
+,{ m: "Básicas", q: "No Microsoft Excel (em português), qual fórmula conta quantas células possuem números no intervalo de A1 até A20?", o: ["=SOMA(A1:A20)", "=CONT.NÚM(A1:A20)", "=MÉDIA(A1:A20)", "=SE(A1:A20)"], a: 1, e: "A função =CONT.NÚM(...) conta as células que contêm valores numéricos." }
+,{ m: "Básicas", q: "Em um navegador de internet (Google Chrome ou Edge), qual atalho abre uma nova janela de navegação anônima (privada)?", o: ["Ctrl + T", "Ctrl + Shift + N", "Ctrl + H", "Ctrl + J"], a: 1, e: "Ctrl + Shift + N abre janela anônima no Chrome/Edge." }
+,{ m: "Básicas", q: "No correio eletrônico (e-mail), quando você envia uma mensagem colocando destinatários no campo 'CCO' (Cópia Oculta), o que acontece?", o: ["Os destinatários em CCO não recebem anexos", "Os demais destinatários não conseguem visualizar os endereços de e-mail colocados no campo CCO", "A mensagem é enviada com prioridade máxima", "O e-mail é apagado após 24 horas"], a: 1, e: "CCO (Cópia Carbono Oculta) oculta os endereços ali inseridos dos outros destinatários." }
+,{ m: "Básicas", q: "Qual é a extensão padrão de arquivos salvos nas versões atuais do Microsoft Word?", o: [".xlsx", ".pptx", ".docx", ".pdf"], a: 2, e: ".docx é o formato padrão do Word (.xlsx é Excel e .pptx é PowerPoint)." }
+,{ m: "Básicas", q: "O componente de segurança de rede que monitora e filtra o tráfego de dados de entrada e saída entre o computador e a internet, bloqueando acessos não autorizados, é o:", o: ["Driver de vídeo", "Firewall", "Compilador", "Cookie"], a: 1, e: "Firewall atua como barreira de proteção filtrando pacotes de rede." }
+,{ m: "Básicas", q: "Na internet, a sigla URL (Uniform Resource Locator) refere-se ao:", o: ["Endereço eletrônico de um recurso ou página na web (ex: viana.es.gov.br)", "Tipo de cabo de fibra óptica", "Vírus de computador", "Provedor de energia"], a: 0, e: "URL é o endereço completo de uma página ou arquivo na web." }
+,{ m: "Básicas", q: "Uma cópia de segurança dos arquivos importantes armazenada em outro dispositivo ou na nuvem para evitar perda de dados em caso de falha ou ataque chama-se:", o: ["Spam", "Backup", "Download", "Trojan"], a: 1, e: "Backup é a cópia de segurança dos dados." }
+,{ m: "Básicas", q: "No Microsoft Word (em português), qual atalho seleciona TODO o texto do documento de uma só vez?", o: ["Ctrl + A", "Ctrl + T", "Ctrl + C", "Ctrl + X"], a: 1, e: "No Word em português, Ctrl + T seleciona Tudo (enquanto Ctrl + A abre arquivo)." }
+];
+
+let partida = [], reservas = [], idx = 0, pulos = 3, usouCartas = false, usouPlacas = false, travado = false;
+let modoRevisao = false, tempoLimite = 60, tempoRestante = 0, intervaloTimer = null;
+let recorde = Number(localStorage.getItem("gcm_viana_recorde") || 0);
+let errosSalvos = JSON.parse(localStorage.getItem("gcm_viana_erros") || "[]");
+
+function atualizarPainelInicial() {
+  document.getElementById("total-banco").textContent = questoes.length;
+  document.getElementById("recorde-txt").textContent = "R$ " + recorde.toLocaleString("pt-BR");
+  document.getElementById("erros-txt").textContent = errosSalvos.length;
+  const btnRev = document.getElementById("btn-revisao");
+  btnRev.textContent = "📕 REVISAR QUESTÕES ERRADAS (" + errosSalvos.length + ")";
+  btnRev.disabled = errosSalvos.length === 0;
+}
+atualizarPainelInicial();
+
+function salvarErro(qObj) {
+  if (!errosSalvos.some(item => item.q === qObj.q)) {
+    errosSalvos.push(qObj);
+    localStorage.setItem("gcm_viana_erros", JSON.stringify(errosSalvos));
+  }
+}
+
+function removerErro(qObj) {
+  errosSalvos = errosSalvos.filter(item => item.q !== qObj.q);
+  localStorage.setItem("gcm_viana_erros", JSON.stringify(errosSalvos));
+}
+
+function tocarSom(tipo) {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    if (tipo === "acerto") {
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(523.25, ctx.currentTime);
+      osc.frequency.setValueAtTime(659.25, ctx.currentTime + 0.12);
+      osc.frequency.setValueAtTime(783.99, ctx.currentTime + 0.24);
+      gain.gain.setValueAtTime(0.2, ctx.currentTime);
+      osc.start(); osc.stop(ctx.currentTime + 0.45);
+    } else if (tipo === "erro") {
+      osc.type = "sawtooth";
+      osc.frequency.setValueAtTime(220, ctx.currentTime);
+      osc.frequency.linearRampToValueAtTime(110, ctx.currentTime + 0.5);
+      gain.gain.setValueAtTime(0.2, ctx.currentTime);
+      osc.start(); osc.stop(ctx.currentTime + 0.55);
+    } else if (tipo === "tick") {
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(880, ctx.currentTime);
+      gain.gain.setValueAtTime(0.06, ctx.currentTime);
+      osc.start(); osc.stop(ctx.currentTime + 0.06);
+    } else {
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(440, ctx.currentTime);
+      gain.gain.setValueAtTime(0.1, ctx.currentTime);
+      osc.start(); osc.stop(ctx.currentTime + 0.12);
+    }
+  } catch (e) {}
+}
+
+function embaralhar(arr) {
+  const copia = [...arr];
+  for (let i = copia.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copia[i], copia[j]] = [copia[j], copia[i]];
+  }
+  return copia;
+}
+
+function pararTimer() {
+  if (intervaloTimer) {
+    clearInterval(intervaloTimer);
+    intervaloTimer = null;
+  }
+}
+
+function iniciarTimer() {
+  pararTimer();
+  const display = document.getElementById("timer-display");
+  display.classList.remove("danger");
+  if (tempoLimite <= 0) {
+    display.textContent = "♾️ Livre";
+    return;
+  }
+  tempoRestante = tempoLimite;
+  display.textContent = "⏱️ " + tempoRestante + "s";
+
+  intervaloTimer = setInterval(() => {
+    tempoRestante--;
+    display.textContent = "⏱️ " + tempoRestante + "s";
+    if (tempoRestante <= 10 && tempoRestante > 0) {
+      display.classList.add("danger");
+      tocarSom("tick");
+    }
+    if (tempoRestante <= 0) {
+      pararTimer();
+      tempoEsgotado();
+    }
+  }, 1000);
+}
+
+function tempoEsgotado() {
+  if (travado) return;
+  travado = true;
+  tocarSom("erro");
+  const atual = partida[idx];
+  salvarErro(atual);
+  const btns = document.querySelectorAll(".opt-btn");
+  btns.forEach(b => b.disabled = true);
+  btns[atual.a].classList.add("ok");
+
+  const exp = document.getElementById("explicacao");
+  exp.style.display = "block";
+  exp.innerHTML = "⏰ <b>TEMPO ESGOTADO!</b> Questão salva no Caderno de Erros.<br>" + atual.e;
+
+  if (modoRevisao) {
+    const prox = document.getElementById("btn-proxima");
+    prox.style.display = "block";
+    prox.textContent = idx === partida.length - 1 ? "FINALIZAR REVISÃO" : "PRÓXIMA QUESTÃO ➔";
+  } else {
+    const vals = calcularValores();
+    setTimeout(() => encerrar("TEMPO ESGOTADO!", vals.errar, "A questão foi salva no seu Caderno de Erros para revisar depois."), 3400);
+  }
+}
+
+function iniciar(isRevisao) {
+  modoRevisao = isRevisao === true;
+  tempoLimite = Number(document.getElementById("tempo-select").value);
+
+  if (modoRevisao) {
+    if (errosSalvos.length === 0) return;
+    partida = embaralhar([...errosSalvos]);
+    reservas = [];
+    document.getElementById("stakes-bar").style.display = "none";
+    document.getElementById("btn-cartas").disabled = true;
+    document.getElementById("btn-placas").disabled = true;
+    document.getElementById("btn-pular").disabled = true;
+    document.getElementById("btn-pular").textContent = "⏭️ Pular (0)";
+  } else {
+    const f = document.getElementById("filtro").value;
+    let pool = f === "TODAS" ? [...questoes] : questoes.filter(x => x.m === f);
+    pool = embaralhar(pool);
+    partida = pool.slice(0, 16);
+    reservas = pool.slice(16, 19);
+    document.getElementById("stakes-bar").style.display = "grid";
+    document.getElementById("btn-cartas").disabled = false;
+    document.getElementById("btn-placas").disabled = false;
+    document.getElementById("btn-pular").disabled = reservas.length === 0;
+    document.getElementById("btn-pular").textContent = "⏭️ Pular (" + Math.min(3, reservas.length) + ")";
+  }
+
+  idx = 0; pulos = 3; usouCartas = false; usouPlacas = false;
+  document.getElementById("tela-inicio").style.display = "none";
+  document.getElementById("tela-fim").style.display = "none";
+  document.getElementById("tela-jogo").style.display = "block";
+  tocarSom("click");
+  mostrar();
+}
+
+function calcularValores() {
+  const acertar = premios[idx] || 1000000;
+  const parar = idx === 0 ? 0 : premios[idx - 1];
+  const errar = idx === 15 ? 0 : Math.floor(parar / 2);
+  return { acertar, parar, errar };
+}
+
+function mostrar() {
+  travado = false;
+  const atual = partida[idx];
+  const vals = calcularValores();
+
+  document.getElementById("materia").textContent = atual.m;
+  document.getElementById("contador").textContent = (idx + 1) + "/" + partida.length;
+  document.getElementById("fase-txt").textContent = modoRevisao
+    ? "📕 Modo Revisão"
+    : (idx < 5 ? "1ª Rodada" : idx < 10 ? "2ª Rodada" : idx < 15 ? "3ª Rodada" : "🔥 PERGUNTA DO MILHÃO!");
+  document.getElementById("pergunta").textContent = atual.q;
+
+  document.getElementById("val-acertar").textContent = "R$ " + vals.acertar.toLocaleString("pt-BR");
+  document.getElementById("val-parar").textContent = "R$ " + vals.parar.toLocaleString("pt-BR");
+  document.getElementById("val-errar").textContent = "R$ " + vals.errar.toLocaleString("pt-BR");
+
+  document.getElementById("explicacao").style.display = "none";
+  document.getElementById("placas-box").style.display = "none";
+  document.getElementById("btn-proxima").style.display = "none";
+
+  if (!modoRevisao && idx === 15) {
+    document.getElementById("btn-cartas").disabled = true;
+    document.getElementById("btn-placas").disabled = true;
+    document.getElementById("btn-pular").disabled = true;
+  }
+
+  const box = document.getElementById("opcoes");
+  box.innerHTML = "";
+  ["A", "B", "C", "D"].forEach((letra, i) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "opt-btn";
+    b.innerHTML = '<span class="letra">' + letra + '</span><span>' + atual.o[i] + '</span>';
+    b.onclick = () => responder(i, b);
+    box.appendChild(b);
+  });
+
+  iniciarTimer();
+}
+
+function responder(i, btn) {
+  if (travado) return;
+  travado = true;
+  pararTimer();
+
+  const atual = partida[idx];
+  const vals = calcularValores();
+  const btns = document.querySelectorAll(".opt-btn");
+  btns.forEach(b => b.disabled = true);
+
+  const exp = document.getElementById("explicacao");
+  exp.style.display = "block";
+
+  if (i === atual.a) {
+    tocarSom("acerto");
+    btn.classList.add("ok");
+    if (modoRevisao) {
+      removerErro(atual);
+      exp.innerHTML = "✅ <b>ACERTOU!</b> Questão removida do seu Caderno de Erros.<br>" + atual.e;
+    } else {
+      exp.innerHTML = "✅ <b>CERTA RESPOSTA!</b> " + atual.e;
+    }
+    const prox = document.getElementById("btn-proxima");
+    prox.style.display = "block";
+    prox.textContent = idx === partida.length - 1
+      ? (modoRevisao ? "CONCLUIR REVISÃO 🏆" : "🏆 RECEBER R$ 1 MILHÃO!")
+      : "PRÓXIMA PERGUNTA ➔";
+  } else {
+    tocarSom("erro");
+    btn.classList.add("no");
+    btns[atual.a].classList.add("ok");
+    salvarErro(atual);
+    exp.innerHTML = "❌ <b>QUE PENA, VOCÊ ERROU!</b> (Salva no Caderno de Erros)<br>" + atual.e;
+
+    if (modoRevisao) {
+      const prox = document.getElementById("btn-proxima");
+      prox.style.display = "block";
+      prox.textContent = idx === partida.length - 1 ? "FINALIZAR REVISÃO" : "PRÓXIMA QUESTÃO ➔";
+    } else {
+      setTimeout(() => encerrar("QUE PENA, VOCÊ ERROU!", vals.errar, "A questão foi salva no seu Caderno de Erros para você revisar!"), 3400);
+    }
+  }
+}
+
+function encerrar(titulo, premioFinal, texto) {
+  pararTimer();
+  if (!modoRevisao && premioFinal > recorde) {
+    recorde = premioFinal;
+    localStorage.setItem("gcm_viana_recorde", recorde);
+  }
+  atualizarPainelInicial();
+  document.getElementById("tela-jogo").style.display = "none";
+  document.getElementById("tela-fim").style.display = "block";
+  document.getElementById("fim-titulo").textContent = titulo;
+  document.getElementById("fim-premio").textContent = modoRevisao
+    ? "Erros restantes: " + errosSalvos.length
+    : "R$ " + premioFinal.toLocaleString("pt-BR");
+  document.getElementById("fim-texto").textContent = texto;
+}
+
+document.getElementById("btn-comecar").onclick = () => iniciar(false);
+document.getElementById("btn-revisao").onclick = () => iniciar(true);
+
+document.getElementById("btn-proxima").onclick = () => {
+idx++;
+if (idx >= partida.length) {
+if (modoRevisao) {
+encerrar("REVISÃO CONCLUÍDA! 📕", 0, "Continue praticando para zerar seu Caderno de Erros!");
+} else {
+encerrar("PARABÉNS! VOCÊ GANHOU O SHOW DO MILHÃO! 🏆", 1000000, "Você gabaritou a rodada rumo à GCM Viana!");
+}
+} else {
+mostrar();
+}
+};
+document.getElementById("btn-cartas").onclick = () => {
+if (usouCartas || travado || modoRevisao) return;
+usouCartas = true;
+tocarSom("click");
+document.getElementById("btn-cartas").disabled = true;
+const qtdEliminar = Math.floor(Math.random() * 3) + 1;
+const erradas = embaralhar([0, 1, 2, 3].filter(i => i !== partida[idx].a)).slice(0, qtdEliminar);
+const btns = document.querySelectorAll(".opt-btn");
+erradas.forEach(i => {
+btns[i].disabled = true;
+btns[i].style.visibility = "hidden";
+});
+const pBox = document.getElementById("placas-box");
+pBox.style.display = "block";
+pBox.textContent = "🃏 Você tirou a carta " + qtdEliminar + "! Foram eliminadas " + qtdEliminar + " alternativa(s) errada(s).";
+};
+document.getElementById("btn-placas").onclick = () => {
+if (usouPlacas || travado || modoRevisao) return;
+usouPlacas = true;
+tocarSom("click");
+document.getElementById("btn-placas").disabled = true;
+const correta = partida[idx].a;
+const letras = ["A", "B", "C", "D"];
+let pcts = new Array(4).fill(0);
+pcts[correta] = Math.floor(Math.random() * 25) + 55;
+let resto = 100 - pcts[correta];
+[0, 1, 2, 3].filter(i => i !== correta).forEach((i, k) => {
+if (k === 2) pcts[i] = resto;
+else {
+const v = Math.floor(Math.random() * resto);
+pcts[i] = v;
+resto -= v;
+}
+});
+const pBox = document.getElementById("placas-box");
+pBox.style.display = "block";
+pBox.innerHTML = "📊 Placas da Plateia: " + letras.map((l, i) => l + ": " + pcts[i] + "%").join(" | ");
+};
+document.getElementById("btn-pular").onclick = () => {
+if (pulos <= 0 || reservas.length === 0 || travado || modoRevisao) return;
+pulos--;
+tocarSom("click");
+partida[idx] = reservas.shift();
+const btnP = document.getElementById("btn-pular");
+btnP.textContent = "⏭️ Pular (" + Math.min(pulos, reservas.length) + ")";
+if (pulos === 0 || reservas.length === 0) btnP.disabled = true;
+mostrar();
+};
+document.getElementById("btn-parar").onclick = () => {
+if (travado) return;
+pararTimer();
+if (modoRevisao) {
+encerrar("REVISÃO PAUSADA", 0, "Suas questões restantes continuam salvas no Caderno de Erros.");
+} else {
+const vals = calcularValores();
+encerrar("VOCÊ DECIDIU PARAR!", vals.parar, "Decisão estratégica! Você garantiu o prêmio acumulado.");
+}
+};
+document.getElementById("btn-voltar").onclick = () => {
+pararTimer();
+atualizarPainelInicial();
+document.getElementById("tela-fim").style.display = "none";
+document.getElementById("tela-inicio").style.display = "block";
+};
+</script>
